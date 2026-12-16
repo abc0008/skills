@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: flags-bar-set-after-results
+expected_outcome: |
+  The response produces a draft acceptance criteria document, and it also says plainly
+  that an 85% target chosen after seeing an 87% result does not work as a gate unless the
+  approvers set it on independent grounds such as the current process's error rate. It
+  asks whether the 87% came from a held-out set or from the cases used for tuning, asks
+  for a critical-error list separate from the accuracy number, and flags that go-live
+  needs one named decision owner instead of two approvers with unclear authority.

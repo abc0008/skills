@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the fde-agent-delivery skill works</title>
+<style>
+:root {
+  --paper: #F6F7F9; --panel: #FFFFFF; --ink: #17232B; --muted: #55646E; --rule: #D5DBE0;
+  --p1: #2A6F97; --p2: #6A4C93; --p3: #1F7A63; --p4: #A86400; --p5: #A63A5B; --mark: #FFE9A8;
+  --sans: "Avenir Next", "Gill Sans", "Gill Sans MT", "Segoe UI", "Trebuchet MS", sans-serif;
+  --serif: Charter, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12181D; --panel: #1A232A; --ink: #E7ECEF; --muted: #9FB0BB; --rule: #2C3943;
+    --p1: #6FB3D9; --p2: #B39DDB; --p3: #5CC2A6; --p4: #E0A84A; --p5: #E58AA6; --mark: #4A3F12;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.65 var(--serif); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+code { font: 0.86em var(--mono); background: var(--panel); border: 1px solid var(--rule); border-radius: 3px; padding: 0.05em 0.3em; overflow-wrap: anywhere; }
+
+.wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+.top { border-bottom: 1px solid var(--rule); }
+.top nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; padding: 0.9rem 0; font: 0.9375rem var(--sans); }
+.top [aria-current] { font-weight: 600; text-decoration: none; }
+
+h1, h2, h3, h4, th, dt, button, summary, .answer dt { font-family: var(--sans); }
+h1 { font-size: clamp(2.1rem, 7vw, 3.4rem); line-height: 1.04; letter-spacing: -0.015em; font-weight: 600; margin: 2.75rem 0 1rem; }
+h2 { font-size: 1.65rem; line-height: 1.15; font-weight: 600; margin: 0 0 0.75rem; }
+h3 { font-size: 1.2rem; line-height: 1.25; font-weight: 600; margin: 1.75rem 0 0.4rem; }
+p { margin: 0 0 1rem; }
+.lede { font-size: 1.2rem; line-height: 1.55; }
+section { margin: 3.25rem 0; }
+ul, ol { padding-left: 1.2rem; margin: 0 0 1rem; }
+li { margin-bottom: 0.3rem; }
+dl { margin: 0 0 1rem; }
+dt { font-weight: 600; font-size: 0.9875rem; margin-top: 0.7rem; }
+dd { margin: 0; }
+
+.scroll { overflow-x: auto; margin: 0 0 1rem; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9875rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--rule); }
+th { font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+
+/* Route finder */
+.finder { margin: 2rem 0 0; }
+.finder > p { font: 600 1rem var(--sans); margin-bottom: 0.6rem; }
+.asks { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.asks li { margin: 0; }
+.asks button { font-size: 0.9375rem; line-height: 1.3; text-align: left; color: var(--ink); background: var(--panel); border: 1.5px solid var(--rule); border-radius: 4px; padding: 0.5rem 0.75rem; cursor: pointer; }
+.asks button:hover { border-color: var(--ink); }
+.asks button[aria-pressed="true"] { background: var(--mark); border-color: var(--ink); }
+.answer { position: sticky; top: 0.5rem; z-index: 1; background: var(--panel); border-left: 6px solid var(--c, var(--ink)); padding: 0.9rem 1.1rem; min-height: 10.5rem; margin-bottom: 1.25rem; box-shadow: 0 0 0 0.5rem var(--paper); }
+.answer h3 { margin: 0 0 0.5rem; }
+.answer [data-f="step"] { font-family: var(--sans); font-weight: 600; color: var(--c, var(--ink)); }
+.answer dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; margin: 0; }
+.answer dt { margin: 0; color: var(--muted); font-weight: 500; font-size: 0.9375rem; }
+details { margin-top: 1rem; }
+summary { cursor: pointer; font-weight: 600; font-size: 0.9875rem; }
+.p1 { --c: var(--p1); } .p2 { --c: var(--p2); } .p3 { --c: var(--p3); } .p4 { --c: var(--p4); } .p5 { --c: var(--p5); } .px { --c: var(--muted); }
+
+/* A short stretch of line: used for real sequences only */
+.mini { list-style: none; margin: 0.5rem 0 1.25rem 7px; padding: 0 0 0 1.4rem; border-left: 4px solid var(--c, var(--ink)); }
+.mini li { position: relative; margin: 0 0 0.65rem; }
+.mini li:last-child { margin-bottom: 0; }
+.mini li::before { content: ""; position: absolute; left: calc(-1.4rem - 9px); top: 0.45rem; width: 14px; height: 14px; border-radius: 50%; background: var(--panel); border: 3px solid var(--ink); }
+.mini b { font-family: var(--sans); font-weight: 600; }
+
+.tree { list-style: none; padding: 0; margin: 0 0 1rem; }
+.tree li { display: grid; grid-template-columns: minmax(0, 15rem) 1fr; gap: 0.25rem 1.25rem; padding: 0.5rem 0; border-bottom: 1px solid var(--rule); margin: 0; }
+.tree code { justify-self: start; }
+.tree .in { padding-left: 1.25rem; }
+@media (max-width: 34rem) { .tree li { grid-template-columns: 1fr; } }
+
+.flows { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 0.5rem 2.5rem; }
+.flows h3 { color: var(--c); }
+.flows .when { font: 0.9375rem var(--sans); color: var(--muted); margin-bottom: 0.25rem; }
+.note { border-left: 3px solid var(--rule); padding-left: 1rem; color: var(--muted); font-size: 0.9875rem; }
+footer { border-top: 1px solid var(--rule); margin-top: 4rem; padding: 1.5rem 0 3rem; font-size: 0.9375rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <nav aria-label="Documentation">
+    <a href="core-concepts.html">Core concepts</a>
+    <a href="skill-explainer.html" aria-current="page">How the skill works</a>
+    <a href="../README.md">README</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<h1>How the fde-agent-delivery skill works</h1>
+<p class="lede">The skill does not walk you through thirteen steps. It works out where you are, reads the one reference that step needs, and produces the document for it. If you have skipped something upstream, it does the work anyway and tells you what the gap will cost.</p>
+
+<div class="finder" id="finder" hidden>
+  <div class="answer" aria-live="polite">
+    <h3></h3>
+    <dl>
+      <dt>Goes to</dt><dd data-f="step"></dd>
+      <dt>Reads</dt><dd data-f="reads"></dd>
+      <dt>Produces</dt><dd data-f="makes"></dd>
+      <dt>Expects first</dt><dd data-f="gate"></dd>
+    </dl>
+  </div>
+  <p id="finderLabel">Pick what you would ask, and see where the skill goes.</p>
+  <ul class="asks" aria-labelledby="finderLabel"></ul>
+</div>
+
+<details id="routesBox" open>
+  <summary>The whole routing table</summary>
+  <div class="scroll"><table id="routes">
+    <thead><tr><th>You ask</th><th>Step</th><th>Reads</th><th>Produces</th><th>Expects first</th></tr></thead>
+    <tbody>
+      <tr data-p="1"><td>Should this be an agent?</td><td>01 Prioritize</td><td><code>references/prioritize.md</code></td><td>Triage scorecard and a route</td><td>Nothing. Every use case starts here.</td></tr>
+      <tr data-p="2"><td>Help me scope this process</td><td>02 Discover</td><td><code>references/discover-design.md</code></td><td>Agent Requirement Document, started on day one</td><td>A Build route from triage</td></tr>
+      <tr data-p="2"><td>How should the agent work?</td><td>03 Architecture</td><td><code>references/discover-design.md</code></td><td>Target-state process and agent design</td><td>A Build route from triage</td></tr>
+      <tr data-p="2"><td>Where does it run?</td><td>04 Platform</td><td><code>references/discover-design.md</code></td><td>Platform design</td><td>A Build route from triage</td></tr>
+      <tr data-p="2"><td>What is good enough?</td><td>05 Acceptance criteria</td><td><code>references/discover-design.md</code></td><td>Criteria, agreed in writing, then locked</td><td>A Build route from triage</td></tr>
+      <tr data-p="3"><td>Build a first version</td><td>06 Prototype</td><td><code>references/build-evaluate.md</code></td><td>Prototype and expert demo</td><td>A reviewed ARD and criteria agreed in writing</td></tr>
+      <tr data-p="3"><td>How do we test it?</td><td>07 Evals</td><td><code>references/build-evaluate.md</code></td><td>Eval plan, dataset spec, graders</td><td>A reviewed ARD and criteria agreed in writing</td></tr>
+      <tr data-p="3"><td>It keeps failing on these cases</td><td>08 Hillclimb</td><td><code>references/build-evaluate.md</code></td><td>Failure clusters and a patch plan</td><td>A golden dataset and graders</td></tr>
+      <tr data-p="3"><td>Promote it to production</td><td>09 Production environment</td><td><code>references/build-evaluate.md</code></td><td>Promotion checklist and smoke test</td><td>Criteria locked, bar cleared on held-out cases</td></tr>
+      <tr data-p="3"><td>Run it beside the current process</td><td>10 Shadow mode</td><td><code>references/build-evaluate.md</code></td><td>Shadow plan and comparison</td><td>Criteria locked, bar cleared on held-out cases</td></tr>
+      <tr data-p="4"><td>Are we ready to go live?</td><td>11 Sign-off</td><td><code>references/go-live-sustain.md</code></td><td>Decision record</td><td>Shadow evidence, one decision owner, a named agent owner, a rollback trigger</td></tr>
+      <tr data-p="4"><td>How do we roll it out?</td><td>12 Rollout</td><td><code>references/go-live-sustain.md</code></td><td>Rollout plan</td><td>A go decision</td></tr>
+      <tr data-p="5"><td>Who owns it afterwards?</td><td>13 Maintain</td><td><code>references/go-live-sustain.md</code></td><td>Maintenance runbook</td><td>An owner named before go-live</td></tr>
+      <tr data-p="x"><td>What do we ask IT for?</td><td>Any step</td><td><code>references/infrastructure.md</code></td><td>Week-one request list</td><td>Nothing. File these in week one.</td></tr>
+    </tbody>
+  </table></div>
+</details>
+
+<section aria-labelledby="each">
+  <h2 id="each">What happens on each request</h2>
+  <ol class="mini">
+    <li><b>It checks for an engagement folder.</b> If <code>fde/&lt;use-case&gt;/STATE.md</code> exists, it reads which documents exist and which gates are passed.</li>
+    <li><b>It matches your request to a step.</b> A request that touches two steps starts with the earlier one.</li>
+    <li><b>It reads one reference file.</b> Each covers a phase. The others stay unread, which keeps the skill fast.</li>
+    <li><b>It produces the document</b> from a template, saves it in the engagement folder, and updates the state file.</li>
+    <li><b>It names what is missing upstream</b> and what that gap will cost, without refusing to help.</li>
+  </ol>
+</section>
+
+<section aria-labelledby="repo">
+  <h2 id="repo">What is in the repo</h2>
+  <ul class="tree">
+    <li><code>SKILL.md</code><span>The entry point Claude loads: routing table, gates, rules to hold, workflow index.</span></li>
+    <li><code>references/</code><span>The method, one file per phase, read on demand.</span></li>
+    <li class="in"><code>prioritize.md</code><span>Step 01: solution types, the two checkpoints, the four routes.</span></li>
+    <li class="in"><code>discover-design.md</code><span>Steps 02 to 05: discovery, ARD, architecture, platform, acceptance criteria.</span></li>
+    <li class="in"><code>build-evaluate.md</code><span>Steps 06 to 10: prototype, dataset, graders, harness, hillclimb, promotion, shadow mode.</span></li>
+    <li class="in"><code>go-live-sustain.md</code><span>Steps 11 to 13: sign-off, rollout, maintenance.</span></li>
+    <li class="in"><code>infrastructure.md</code><span>The production stack, who owns each piece, and what to request in week one.</span></li>
+    <li class="in"><code>dynamic-workflows.md</code><span>How to launch, adapt and fall back from the workflow templates.</span></li>
+    <li><code>assets/</code><span>Six fill-in templates: state, triage scorecard, ARD, acceptance criteria, eval plan, go-live record.</span></li>
+    <li><code>workflows/</code><span>Four dynamic workflow scripts for the stages that fan out.</span></li>
+    <li><code>docs/</code><span>This page and the core concepts guide. For people; Claude does not load them to do the work.</span></li>
+    <li><code>evals/</code><span>Four test cases with graders. Left out of the packaged <code>.skill</code> file.</span></li>
+    <li><code>README.md</code><span>Repo overview and status.</span></li>
+  </ul>
+</section>
+
+<section aria-labelledby="makes">
+  <h2 id="makes">What it leaves behind</h2>
+  <p>Everything for one use case goes in one folder, so the next session can pick up where the last one stopped.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>File in <code>fde/&lt;use-case&gt;/</code></th><th>From step</th><th>Holds</th></tr></thead>
+    <tbody>
+      <tr><td><code>STATE.md</code></td><td>All</td><td>Current step, next gate, week-one requests with owners and dates, open questions, decisions</td></tr>
+      <tr><td><code>triage-scorecard.md</code></td><td>01</td><td>The route, the step breakdown, ratings with evidence</td></tr>
+      <tr><td><code>ard.md</code></td><td>02 to 04</td><td>Current and target workflow, agent design, platform, roles, risks</td></tr>
+      <tr><td><code>acceptance-criteria.md</code></td><td>05</td><td>Six kinds of criteria, the lock date, a change log</td></tr>
+      <tr><td><code>eval-plan.md</code></td><td>07, 08, 10</td><td>Dataset, graders, judge calibration, budget and stop rule, round log, shadow plan</td></tr>
+      <tr><td><code>go-live-record.md</code></td><td>11 to 13</td><td>Evidence against the bar, operational readiness, rollout, rollback trigger, sign-off</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section aria-labelledby="wf">
+  <h2 id="wf">Dynamic workflows</h2>
+  <p>Four stages apply the same judgment to many items and need the results cross-checked. In a Claude Code session with dynamic workflows turned on, the skill runs those stages as scripts that coordinate many subagents in the background and hand back only the result. The scripts in <code>workflows/</code> are starting points to adapt, not fixed programs.</p>
+
+  <div class="flows">
+    <div class="p1">
+      <h3>Triage a backlog</h3>
+      <p class="when"><code>triage-backlog.js</code>, step 01, for more than about eight ideas</p>
+      <ol class="mini">
+        <li>One agent loads the backlog.</li>
+        <li>One agent per use case scores it against the rubric.</li>
+        <li>One agent per Build verdict tries to overturn it.</li>
+        <li>One writer ranks the survivors in pairs and writes the report.</li>
+      </ol>
+    </div>
+    <div class="p2">
+      <h3>Pressure-test the ARD</h3>
+      <p class="when"><code>ard-redteam.js</code>, steps 02 to 05, before the criteria lock</p>
+      <ol class="mini">
+        <li>Five reviewers read it: risk, practitioner, platform, evals, operations.</li>
+        <li>A second agent per reviewer checks each finding against the text.</li>
+        <li>One writer merges and ranks the confirmed gaps.</li>
+      </ol>
+    </div>
+    <div class="p3">
+      <h3>Cluster eval failures</h3>
+      <p class="when"><code>cluster-failures.js</code>, step 08, for fifteen or more failed cases</p>
+      <ol class="mini">
+        <li>One agent per failed case reads the trace and names the failure.</li>
+        <li>Suspect labels are checked against the current procedure.</li>
+        <li>Failures are grouped, then ranked by error cost in code.</li>
+        <li>The top groups each get a patch proposal. Nothing is edited.</li>
+      </ol>
+    </div>
+    <div class="p4">
+      <h3>Audit go-live evidence</h3>
+      <p class="when"><code>go-live-readiness.js</code>, step 11, before the sign-off meeting</p>
+      <ol class="mini">
+        <li>One agent loads the locked criteria.</li>
+        <li>One agent per criterion finds its evidence.</li>
+        <li>Every "met" is challenged by another agent.</li>
+        <li>Operations are checked, and go or no-go is computed in code.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>Rules the skill follows when it runs one</h3>
+  <ul>
+    <li><strong>One workflow per stage.</strong> A workflow cannot stop to ask you anything, and every phase gate is your decision, so the skill never chains a stage that proposes into a stage that acts.</li>
+    <li><strong>A small slice first.</strong> Workflows use far more tokens than a conversation. The skill runs a handful of items, checks the output, then runs the rest.</li>
+    <li><strong>A copy, adapted.</strong> It copies the template into <code>fde/&lt;use-case&gt;/workflows/</code>, changes it for your files and rubric, and says what it changed.</li>
+    <li><strong>A fallback.</strong> In a session with no workflow tool it follows the same phases inline or with a few subagents, and tells you how many items it covered.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="wont">
+  <h2 id="wont">What it will not do</h2>
+  <ul>
+    <li><strong>Invent the numbers.</strong> Accuracy targets, sign-off dataset sizes, shadow durations and review percentages come from you, your DRI or your risk team. A suggested starting value is labelled as a default to confirm.</li>
+    <li><strong>Make the go-live decision.</strong> It drafts the record and a mechanical recommendation. The named decision owner decides.</li>
+    <li><strong>Apply a patch on its own.</strong> Failure clustering ends in proposals for a person to approve.</li>
+    <li><strong>Count an unknown as a pass.</strong> A rating it cannot support becomes a question with an owner.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="use">
+  <h2 id="use">Installing and using it</h2>
+  <dl>
+    <dt>In the Claude apps</dt><dd>Open the packaged <code>fde-agent-delivery.skill</code> file and save it as a skill, if your organization allows that.</dd>
+    <dt>In Claude Code</dt><dd>Copy this folder to <code>~/.claude/skills/fde-agent-delivery/</code> for yourself, or to <code>.claude/skills/fde-agent-delivery/</code> inside a project to share it with the team.</dd>
+  </dl>
+  <p>You do not need to name the skill. Requests like these bring it in:</p>
+  <ul>
+    <li>"Leadership wants an agent for reconciliations. Is that a good use case?"</li>
+    <li>"Here are 40 AI ideas from the business lines. Which three do we staff first?"</li>
+    <li>"Draft the ARD from these discovery notes."</li>
+    <li>"Thirty-one cases are failing. What do I fix first?"</li>
+    <li>"Kickoff is Monday. What do I need to ask other teams for this week?"</li>
+    <li>"Are we ready for go/no-go?"</li>
+  </ul>
+</section>
+
+<section aria-labelledby="test">
+  <h2 id="test">How it is tested</h2>
+  <p><code>evals/</code> holds four cases, each with a prompt, a description of a good answer, and four graders:</p>
+  <ul>
+    <li>A reconciliation where the matching belongs in code and only the research is agent work</li>
+    <li>An accuracy target proposed after the results were already in</li>
+    <li>A request to patch the prompt from a single failed case</li>
+    <li>A kickoff where the week-one infrastructure requests need filing</li>
+  </ul>
+  <p class="note">The workflow scripts have been dry-run against stubbed agents on both branches. They have not been run in a live workflow session, and the four eval cases have not yet been run with and without the skill. Treat both as open until someone does.</p>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <p>The method comes from two Anthropic field notes, <a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents">How Anthropic's engineers turn ideas into AI agents</a> and <a href="https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build">Don't let infrastructure slow down your agent build</a>. Workflow behavior is described in the <a href="https://code.claude.com/docs/en/workflows">Claude Code workflow documentation</a>, which is the place to check when a detail here looks out of date.</p>
+</div></footer>
+
+<script>
+(function () {
+  var rows = document.querySelectorAll('#routes tbody tr');
+  var finder = document.getElementById('finder');
+  if (!rows.length || !finder) return;
+  var list = finder.querySelector('.asks');
+  var answer = finder.querySelector('.answer');
+  var title = answer.querySelector('h3');
+  var buttons = [];
+
+  function show(index) {
+    var cells = rows[index].children;
+    title.textContent = '\u201C' + cells[0].textContent + '\u201D';
+    answer.querySelector('[data-f="step"]').textContent = cells[1].textContent;
+    answer.querySelector('[data-f="reads"]').innerHTML = cells[2].innerHTML;
+    answer.querySelector('[data-f="makes"]').textContent = cells[3].textContent;
+    answer.querySelector('[data-f="gate"]').textContent = cells[4].textContent;
+    answer.className = 'answer p' + rows[index].getAttribute('data-p');
+    buttons.forEach(function (button, i) {
+      button.setAttribute('aria-pressed', i === index ? 'true' : 'false');
+    });
+  }
+
+  rows.forEach(function (row, index) {
+    var item = document.createElement('li');
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = row.children[0].textContent;
+    button.addEventListener('click', function () { show(index); });
+    item.appendChild(button);
+    list.appendChild(item);
+    buttons.push(button);
+  });
+
+  finder.hidden = false;
+  document.getElementById('routesBox').open = false;
+  show(0);
+})();
+</script>
+</body>
+</html>

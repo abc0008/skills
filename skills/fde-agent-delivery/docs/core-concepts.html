@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core concepts: from agent idea to production</title>
+<style>
+:root {
+  --paper: #F6F7F9; --panel: #FFFFFF; --ink: #17232B; --muted: #55646E; --rule: #D5DBE0;
+  --p1: #2A6F97; --p2: #6A4C93; --p3: #1F7A63; --p4: #A86400; --p5: #A63A5B; --mark: #FFE9A8;
+  --sans: "Avenir Next", "Gill Sans", "Gill Sans MT", "Segoe UI", "Trebuchet MS", sans-serif;
+  --serif: Charter, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12181D; --panel: #1A232A; --ink: #E7ECEF; --muted: #9FB0BB; --rule: #2C3943;
+    --p1: #6FB3D9; --p2: #B39DDB; --p3: #5CC2A6; --p4: #E0A84A; --p5: #E58AA6; --mark: #4A3F12;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.65 var(--serif); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+code { font: 0.86em var(--mono); background: var(--panel); border: 1px solid var(--rule); border-radius: 3px; padding: 0.05em 0.3em; }
+
+.wrap { max-width: 46rem; margin: 0 auto; padding: 0 1.25rem; }
+.top { border-bottom: 1px solid var(--rule); }
+.top nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; padding: 0.9rem 0; font: 0.9375rem var(--sans); }
+.top [aria-current] { font-weight: 600; text-decoration: none; }
+
+h1, h2, h3, h4, th, dt, .legend, figcaption, .sign { font-family: var(--sans); }
+h1 { font-size: clamp(2.1rem, 7vw, 3.4rem); line-height: 1.04; letter-spacing: -0.015em; font-weight: 600; margin: 2.75rem 0 1rem; }
+h2 { font-size: 1.65rem; line-height: 1.15; font-weight: 600; margin: 0 0 0.75rem; }
+h3 { font-size: 1.2rem; line-height: 1.25; font-weight: 600; margin: 0 0 0.4rem; }
+h4 { font-size: 1rem; font-weight: 600; margin: 1.25rem 0 0.25rem; }
+p { margin: 0 0 1rem; }
+.lede { font-size: 1.2rem; line-height: 1.55; }
+section { margin: 3.25rem 0; }
+
+figure { margin: 2rem 0; }
+figure svg { display: block; width: 100%; max-width: 26rem; height: auto; margin: 0 auto; }
+figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 0.75rem; }
+svg text { font-family: var(--sans); fill: var(--ink); }
+svg .sub { fill: var(--muted); }
+.legend { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.35rem 1.25rem; font-size: 0.9375rem; }
+.legend li { display: flex; align-items: baseline; gap: 0.6rem; }
+.legend i { flex: none; width: 1.5rem; height: 0.5rem; border-radius: 1px; background: var(--c); transform: translateY(-0.1rem); }
+
+.ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.5rem 2rem; }
+.ideas h3 { border-top: 3px solid var(--ink); padding-top: 0.6rem; }
+.ideas p { margin: 0; }
+
+/* The line: each phase is a stretch of track, each step a stop on it */
+.line { position: relative; margin: 0 0 0 9px; padding: 0.25rem 0 0.25rem 2.25rem; border-left: 6px solid var(--c); }
+.line + .line { padding-top: 2.5rem; }
+.line > h2 { color: var(--c); }
+.line > .span { font: 0.9375rem var(--sans); color: var(--muted); margin: -0.5rem 0 1.5rem; }
+.stop { position: relative; margin: 0 0 2.25rem; }
+.stop:last-child { margin-bottom: 0.5rem; }
+.stop::before { content: ""; position: absolute; left: -48px; top: 0.3rem; width: 18px; height: 18px; border-radius: 50%; background: var(--panel); border: 4px solid var(--ink); }
+.num { color: var(--c); font-variant-numeric: tabular-nums; margin-right: 0.35rem; }
+.p1 { --c: var(--p1); } .p2 { --c: var(--p2); } .p3 { --c: var(--p3); } .p4 { --c: var(--p4); } .p5 { --c: var(--p5); }
+
+ul, ol { padding-left: 1.2rem; margin: 0 0 1rem; }
+li { margin-bottom: 0.3rem; }
+dl { margin: 0 0 1rem; }
+dt { font-weight: 600; font-size: 0.9875rem; margin-top: 0.7rem; }
+dd { margin: 0; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0 2rem; }
+
+.scroll { overflow-x: auto; margin: 0 0 1rem; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9875rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--rule); }
+th { font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+
+.signs { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.75rem 1.25rem; margin: 0.75rem 0 1rem; }
+.signs p { margin: 0.4rem 0 0; }
+.sign { display: inline-block; padding: 0.2rem 0.7rem; border-radius: 3px; font-weight: 600; font-size: 0.9375rem; color: var(--paper); background: var(--c); }
+.sign.slate { --c: var(--muted); }
+
+.note { border-left: 3px solid var(--rule); padding-left: 1rem; color: var(--muted); font-size: 0.9875rem; }
+footer { border-top: 1px solid var(--rule); margin-top: 4rem; padding: 1.5rem 0 3rem; font-size: 0.9375rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <nav aria-label="Documentation">
+    <a href="core-concepts.html" aria-current="page">Core concepts</a>
+    <a href="skill-explainer.html">How the skill works</a>
+    <a href="../README.md">README</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<h1>From agent idea to production: the core concepts</h1>
+<p class="lede">A working prototype takes days. Getting it into production takes far longer, and the wait is almost never about the agent. This guide explains the ideas the <code>fde-agent-delivery</code> skill is built on: thirteen steps in five phases, the gates between them, and the infrastructure that sets the date.</p>
+
+<figure>
+  <svg viewBox="0 0 380 480" role="img" aria-labelledby="loopTitle loopDesc">
+    <title id="loopTitle">The build loop</title>
+    <desc id="loopDesc">Thirteen steps drawn as stops on a loop. Step 1 is Prioritize. Steps 2 to 5 are Discover, Architecture, Platform and Acceptance criteria. Steps 6 to 10 are Prototype, Evals, Hillclimb, Production environment and Shadow mode. Steps 11 and 12 are Sign-off and Rollout. Step 13 is Maintain, after which the loop returns to step 1 for the next use case.</desc>
+    <g fill="none" stroke-width="10">
+      <path d="M252 112 V80 A40 40 0 0 0 212 40 H168" stroke="var(--p5)"/>
+      <path d="M168 40 A40 40 0 0 0 128 80 V106" stroke="var(--p1)"/>
+      <path d="M128 106 V320" stroke="var(--p2)"/>
+      <path d="M128 320 V400 A40 40 0 0 0 168 440 H212 A40 40 0 0 0 252 400 V240" stroke="var(--p3)"/>
+      <path d="M252 240 V112" stroke="var(--p4)"/>
+    </g>
+    <g fill="none" stroke="var(--paper)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="194,35 187,40 194,45"/>
+      <polyline points="123,211 128,217 133,211"/>
+      <polyline points="187,435 193,440 187,445"/>
+      <polyline points="247,307 252,301 257,307"/>
+    </g>
+    <g fill="var(--panel)" stroke="var(--ink)" stroke-width="3">
+      <circle cx="128" cy="80" r="7"/><circle cx="128" cy="133" r="7"/><circle cx="128" cy="187" r="7"/>
+      <circle cx="128" cy="240" r="7"/><circle cx="128" cy="293" r="7"/><circle cx="128" cy="347" r="7"/>
+      <circle cx="128" cy="400" r="7"/>
+      <circle cx="252" cy="400" r="7"/><circle cx="252" cy="336" r="7"/><circle cx="252" cy="272" r="7"/>
+      <circle cx="252" cy="208" r="7"/><circle cx="252" cy="144" r="7"/><circle cx="252" cy="80" r="7"/>
+    </g>
+    <g font-size="13.5" text-anchor="end">
+      <text x="112" y="84.5">01 Prioritize</text>
+      <text x="112" y="137.5">02 Discover</text>
+      <text x="112" y="191.5">03 Architecture</text>
+      <text x="112" y="244.5">04 Platform</text>
+      <text x="112" y="297.5">05 Acceptance</text>
+      <text x="112" y="351.5">06 Prototype</text>
+      <text x="112" y="404.5">07 Evals</text>
+    </g>
+    <g font-size="13.5">
+      <text x="268" y="404.5">08 Hillclimb</text>
+      <text x="268" y="340.5">09 Production</text>
+      <text x="268" y="276.5">10 Shadow mode</text>
+      <text x="268" y="212.5">11 Sign-off</text>
+      <text x="268" y="148.5">12 Rollout</text>
+      <text x="268" y="84.5">13 Maintain</text>
+    </g>
+    <g font-size="12" text-anchor="middle" class="sub">
+      <text x="190" y="232" class="sub">Next use case,</text>
+      <text x="190" y="249" class="sub">same platform</text>
+    </g>
+  </svg>
+  <ul class="legend">
+    <li class="p1"><i></i>Prioritize, step 01</li>
+    <li class="p2"><i></i>Discover and design, 02 to 05</li>
+    <li class="p3"><i></i>Build and evaluate, 06 to 10</li>
+    <li class="p4"><i></i>Go live, 11 and 12</li>
+    <li class="p5"><i></i>Sustain, step 13</li>
+  </ul>
+  <figcaption>Each use case goes round once. The next one starts again at step 01 and reuses the platform the first one paid for.</figcaption>
+</figure>
+
+<section aria-labelledby="ideas">
+  <h2 id="ideas">Four ideas that carry the rest</h2>
+  <div class="ideas">
+    <div><h3>Most work is not agent-shaped</h3><p>An existing product, a trained model, a solver, plain code, or one model call each beat an agent where they fit. Real processes mix these, so judge the steps and not the whole process.</p></div>
+    <div><h3>The slow part surrounds the agent</h3><p>Data access, system capacity, a governed route to systems, somewhere approved to run, and security review each belong to a different team. Their waits add up, so every request goes out in week one.</p></div>
+    <div><h3>The bar is set before the results</h3><p>Acceptance criteria are agreed in writing, adjusted once after early experiments, then locked. A threshold chosen after the scores are in describes the agent. It does not test it.</p></div>
+    <div><h3>Evidence comes from real cases</h3><p>Evals are built from frozen copies of production data, graded against what actually changed in the systems, and checked on cases the agent was never tuned on.</p></div>
+  </div>
+</section>
+
+<section aria-label="The thirteen steps">
+
+<div class="line p1">
+  <h2>Prioritize</h2>
+  <p class="span">Step 01. Pick what deserves a team, and route everything else.</p>
+
+  <article class="stop">
+    <h3><span class="num">01</span>Is it agent-shaped, and is it ready?</h3>
+    <p>Triage has two checkpoints. The first asks whether an agent is the right tool. The second asks whether the organization can start building now.</p>
+
+    <h4>Rule out something cheaper, step by step</h4>
+    <div class="scroll"><table>
+      <thead><tr><th>If a step is</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td>Already covered by an existing product</td><td>That product</td></tr>
+        <tr><td>Predicting a number or class from history</td><td>A trained model</td></tr>
+        <tr><td>Finding the best schedule or allocation</td><td>A solver</td></tr>
+        <tr><td>Fixed rules, same input gives same output</td><td>Plain code</td></tr>
+        <tr><td>One pass over one input</td><td>A single model call</td></tr>
+        <tr><td>Multi-step work that needs reasoning between steps</td><td>An agent</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="two">
+      <div>
+        <h4>Technical shape</h4>
+        <dl>
+          <dt>Orchestration</dt><dd>Several steps and systems, with thinking between them.</dd>
+          <dt>Judgment</dt><dd>Each case needs context or policy interpreted.</dd>
+          <dt>Steerability</dt><dd>A written procedure exists, or could in days.</dd>
+          <dt>Verifiable output</dt><dd>Structured enough for someone to check.</dd>
+          <dt>Definability</dt><dd>Trigger, inputs and "done" fit in a sentence each.</dd>
+        </dl>
+      </div>
+      <div>
+        <h4>Commercial shape</h4>
+        <dl>
+          <dt>Business value</dt><dd>A measurable outcome someone already reports.</dd>
+          <dt>Volume</dt><dd>Enough cases to pay for the cost per case.</dd>
+          <dt>Error tolerance</dt><dd>The process can absorb the errors an agent makes.</dd>
+          <dt>Compensating controls</dt><dd>Layered checks so one miss does not reach the output.</dd>
+          <dt>Durability</dt><dd>Still worth doing a year from now.</dd>
+        </dl>
+      </div>
+    </div>
+
+    <h4>Ready to build</h4>
+    <p>Five things are marked in place, dated, or missing: systems and environments, process knowledge, data access, people, and security and compliance. "People" nearly always means expert review hours per week, not a sponsor's name.</p>
+
+    <h4>Every idea leaves with a route</h4>
+    <div class="signs">
+      <div class="p3"><span class="sign">Build</span><p>Agent-shaped and ready, or ready by a firm date.</p></div>
+      <div class="p4"><span class="sign">Delay</span><p>Agent-shaped, not ready. Comes with what has to change and who owns it.</p></div>
+      <div class="p1"><span class="sign">Redirect</span><p>A cheaper solution type covers the core of the work.</p></div>
+      <div><span class="sign slate">Backlog</span><p>Agent-shaped, but outranked. Parked with a trigger to revisit.</p></div>
+    </div>
+    <p class="note">The published method defines Delay. Redirect and Backlog are named there without definitions, so the two above are this skill's working definitions.</p>
+  </article>
+</div>
+
+<div class="line p2">
+  <h2>Discover and design</h2>
+  <p class="span">Steps 02 to 05. Write down the work, the agent, the platform and the bar before building.</p>
+
+  <article class="stop">
+    <h3><span class="num">02</span>Discover</h3>
+    <p>Sit with the experts and the engineers and watch real cases being worked. A description of the process is the procedure; a demonstration is the work, including the exceptions nobody wrote down.</p>
+    <dl>
+      <dt>Agent Requirement Document (ARD)</dt><dd>The single written spec: the problem, today's workflow, the agent's scope, guardrails, success criteria, security, roles, risks and timeline. Started on day one so later sessions fill specific gaps.</dd>
+      <dt>Baseline</dt><dd>Volume, cycle time, error rate and the team's own quality measure, recorded before the build. Value cannot be shown later without it.</dd>
+      <dt>Business DRI</dt><dd>One person who settles disputes. Every risk in the ARD has a name beside it.</dd>
+    </dl>
+  </article>
+
+  <article class="stop">
+    <h3><span class="num">03</span>Design the agent architecture</h3>
+    <p>Redesign the process before adding an agent to it: some steps disappear, some are new, some change. The target state is written at the same level of detail as today's, so experts can compare the two line by line and see that nothing was dropped.</p>
+    <p>The agent itself is five decisions: what triggers it, which tools it has, where it applies policy, when it escalates and to whom, and whether the work needs sub-agents at all.</p>
+  </article>
+
+  <article class="stop">
+    <h3><span class="num">04</span>Design the agent platform</h3>
+    <p>The platform is what the agent runs on and reaches through. It is designed once and shared, and it is built through the first real use cases instead of ahead of them. The production stack section below covers its parts.</p>
+  </article>
+
+  <article class="stop">
+    <h3><span class="num">05</span>Design acceptance criteria</h3>
+    <p>Agreed in writing with the people who will approve go-live. Six kinds:</p>
+    <dl class="two">
+      <div><dt>Accuracy targets</dt><dd>How accuracy is measured, tiered by risk.</dd></div>
+      <div><dt>Critical errors</dt><dd>A short list the agent must never make or must always catch.</dd></div>
+      <div><dt>Human checkpoints</dt><dd>Review on high-risk or irreversible actions.</dd></div>
+      <div><dt>Entitlements</dt><dd>What the agent may read and write, and what stays human-only.</dd></div>
+      <div><dt>Interaction</dt><dd>How it is triggered, seen, escalated and overridden.</dd></div>
+      <div><dt>Business metrics</dt><dd>Leading and lagging measures, each with a baseline.</dd></div>
+    </dl>
+    <p>Targets follow a fixed path: a first draft, one adjustment after real experiments, then a lock before production testing. After the lock, changing a number is a new decision by the approvers, written down as one.</p>
+  </article>
+</div>
+
+<div class="line p3">
+  <h2>Build and evaluate</h2>
+  <p class="span">Steps 06 to 10. Clear the locked bar on real cases, then run beside the current process.</p>
+
+  <article class="stop">
+    <h3><span class="num">06</span>Build the prototype</h3>
+    <p>A prototype has four parts: a system prompt for role and rules, skills for how the work is done, tools for reaching systems, and the knowledge the agent draws on. Experts react to a demo early, because their reactions surface requirements no document held. Tracing is on from the first run.</p>
+  </article>
+
+  <article class="stop">
+    <h3><span class="num">07</span>Create evals</h3>
+    <dl>
+      <dt>Golden dataset</dt><dd>Real cases with inputs frozen exactly as the agent sees them, in production proportions, each with the expected output and the reasoning behind it. Closed cases are ground truth already, as long as the resolution is hidden from the agent.</dd>
+      <dt>Held-out set</dt><dd>Cases never used for tuning, checked before each release. The only way to tell improvement from fitting the test.</dd>
+      <dt>Graders</dt><dd>Code checks where an answer can be matched; a model scoring against an expert-written rubric where it is a judgment. Errors are weighted by what they cost, and critical errors are reported on their own line.</dd>
+      <dt>Outcome, not transcript</dt><dd>The transcript is what the agent did and said. The outcome is what changed in the systems. Graders check the second.</dd>
+      <dt>Capability and regression suites</dt><dd>One asks what the agent can do and starts low. The other asks whether it still does what it did and stays near the top.</dd>
+    </dl>
+  </article>
+
+  <article class="stop">
+    <h3><span class="num">08</span>Hillclimb on the evals</h3>
+    <p>Hillclimbing is refining the agent until the golden dataset meets the bar. A budget and a stop rule are set first. Then the same six moves repeat:</p>
+    <ol>
+      <li>Run the full set, several trials per case.</li>
+      <li>Read the traces, not just the final answers.</li>
+      <li>Group failures by failure mode.</li>
+      <li>Check whether the label is wrong before blaming the agent.</li>
+      <li>Patch the prompt, a tool or a skill for the biggest group.</li>
+      <li>Rerun the full set to confirm the gain and catch regressions.</li>
+    </ol>
+  </article>
+
+  <article class="stop">
+    <h3><span class="num">09</span>Set up the production environment</h3>
+    <p>Promotion changes a credential and a route, and nothing in the agent. If the agent has to change to go live, what was evaluated is not what is being deployed. A smoke test confirms the wiring, and a load test against each system's limits comes before the first production run.</p>
+  </article>
+
+  <article class="stop">
+    <h3><span class="num">10</span>Run in production shadow mode</h3>
+    <p>The agent works live cases beside the current process and nothing acts on its output. Experts grade both on the same rubric, since the existing process is wrong sometimes too. Errors feed the golden dataset. The exit condition is written before shadow mode starts.</p>
+  </article>
+</div>
+
+<div class="line p4">
+  <h2>Go live</h2>
+  <p class="span">Steps 11 and 12. A decision that is nearly mechanical, and a rollout that can be reversed.</p>
+
+  <article class="stop">
+    <h3><span class="num">11</span>Finalize go-live sign-off</h3>
+    <p>The bar was agreed in phase two and the evidence gathered in phase three, so the decision compares one with the other. A criterion with no evidence counts as not met. Two things stall this step: no single decision owner, and operations that are not ready, meaning no named owner for the agent, no rollback trigger, or no trained team.</p>
+  </article>
+
+  <article class="stop">
+    <h3><span class="num">12</span>Plan the rollout</h3>
+    <dl>
+      <dt>Shape</dt><dd>All at once, specific case types first, or a time-boxed pilot. Starting with the case types that did best in shadow mode is usual.</dd>
+      <dt>Autonomy</dt><dd>A second dial beside scope: drafting for approval, then acting with review afterwards, then acting alone where the evidence supports it.</dd>
+      <dt>Rollback trigger</dt><dd>A metric, a threshold, a window and an action, specific enough to act on without a meeting.</dd>
+      <dt>Overrides</dt><dd>Expected and useful. Users are told so, and shown how to escalate.</dd>
+    </dl>
+  </article>
+</div>
+
+<div class="line p5">
+  <h2>Sustain</h2>
+  <p class="span">Step 13. Someone owns it, and it changes through a release process.</p>
+
+  <article class="stop">
+    <h3><span class="num">13</span>Maintain the agent</h3>
+    <p>The owner is named before go-live, usually the tech lead with the lead expert. Prompt, tool and model changes are production changes: reviewed, run against the regression suite, rolled out in stages. The agent and the written procedure are kept in step in both directions. Then the next use case starts at step 01.</p>
+  </article>
+</div>
+
+</section>
+
+<section aria-labelledby="stack">
+  <h2 id="stack">The production stack</h2>
+  <p>An agent is production-ready when three things hold: it reaches every system through one governed route, every run leaves a transcript, and there are good eval results on realistic business data.</p>
+  <figure>
+    <svg viewBox="0 0 380 336" role="img" aria-labelledby="stackTitle stackDesc">
+      <title id="stackTitle">How the pieces connect</title>
+      <desc id="stackDesc">The eval harness drives the agent runtime. The runtime calls one MCP gateway. The gateway routes by credential: an eval credential reaches a frozen copy of the data, a production credential reaches live systems. The gateway logs every call to a transcript store.</desc>
+      <g fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5">
+        <rect x="14" y="12" width="168" height="54" rx="3"/>
+        <rect x="198" y="12" width="168" height="54" rx="3"/>
+        <rect x="14" y="98" width="352" height="58" rx="3"/>
+        <rect x="14" y="200" width="168" height="54" rx="3" stroke="var(--p3)" stroke-width="2.5"/>
+        <rect x="198" y="200" width="168" height="54" rx="3" stroke="var(--p4)" stroke-width="2.5"/>
+        <rect x="14" y="288" width="352" height="38" rx="3" stroke-dasharray="5 4"/>
+      </g>
+      <g fill="none" stroke="var(--ink)" stroke-width="1.5">
+        <path d="M182 39 H194"/><path d="M190 35 l5 4 l-5 4"/>
+        <path d="M282 66 V94"/><path d="M278 89 l4 5 l4 -5"/>
+        <path d="M98 156 V196" stroke="var(--p3)"/><path d="M94 191 l4 5 l4 -5" stroke="var(--p3)"/>
+        <path d="M282 156 V196" stroke="var(--p4)"/><path d="M278 191 l4 5 l4 -5" stroke="var(--p4)"/>
+        <path d="M190 156 V284" stroke-dasharray="4 4"/><path d="M186 279 l4 5 l4 -5"/>
+      </g>
+      <g font-size="13.5" font-weight="600" text-anchor="middle">
+        <text x="98" y="35">Eval harness</text>
+        <text x="282" y="35">Agent runtime</text>
+        <text x="190" y="122">MCP gateway</text>
+        <text x="98" y="223">Frozen copy</text>
+        <text x="282" y="223">Live systems</text>
+      </g>
+      <g font-size="11.5" text-anchor="middle">
+        <text class="sub" x="98" y="53">cases, trials, graders</text>
+        <text class="sub" x="282" y="53">sandboxed, same in both</text>
+        <text class="sub" x="190" y="141">checks identity, authorizes each tool, logs every call</text>
+        <text class="sub" x="98" y="241">eval credential</text>
+        <text class="sub" x="282" y="241">production credential</text>
+        <text class="sub" x="107" y="180" text-anchor="start">evals</text>
+        <text class="sub" x="273" y="180" text-anchor="end">production</text>
+        <text x="190" y="311" font-size="12.5">Transcript store: every run, by version and case</text>
+      </g>
+    </svg>
+    <figcaption>The agent holds one gateway address and a different credential per environment. The credential decides the route.</figcaption>
+  </figure>
+
+  <h3>What to ask for in week one</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Request</th><th>Ask</th></tr></thead>
+    <tbody>
+      <tr><td>Read-only access to production data</td><td>Business unit IT or the central platform team</td></tr>
+      <tr><td>API access, rate limits and a replica to load test</td><td>Each system's owner</td></tr>
+      <tr><td>A test-case schema and five expert-written cases</td><td>Sponsor, experts, data governance</td></tr>
+      <tr><td>One gateway, with eval and production identities</td><td>Platform and security</td></tr>
+      <tr><td>A sandboxed place to run the agent</td><td>Platform and security</td></tr>
+      <tr><td>Transcript storage, with access and retention rules</td><td>Compliance and platform</td></tr>
+      <tr><td>A named engineer for the eval harness</td><td>The team building the agent</td></tr>
+      <tr><td>Security, privacy and audit requirements in writing</td><td>Security, compliance, audit</td></tr>
+    </tbody>
+  </table></div>
+  <p>Not every use case needs all of it. A prototype on mock data is enough while a use case is still being weighed. A single model call needs a spreadsheet and a short script. A document-reading task may be served by an existing product.</p>
+</section>
+
+<section aria-labelledby="glossary">
+  <h2 id="glossary">Terms</h2>
+  <dl class="two">
+    <div><dt>FDE</dt><dd>Forward deployed engineer: an engineer who works inside a customer's organization to get a system into production.</dd></div>
+    <div><dt>ARD</dt><dd>Agent Requirement Document, the written spec for one use case.</dd></div>
+    <div><dt>DRI</dt><dd>Directly responsible individual: the one person who decides.</dd></div>
+    <div><dt>SME</dt><dd>Subject matter expert: someone who does the work today.</dd></div>
+    <div><dt>SOP</dt><dd>Standard operating procedure: the written version of the work.</dd></div>
+    <div><dt>MCP server</dt><dd>The connection between an agent and one company system, exposed as tools.</dd></div>
+    <div><dt>MCP gateway</dt><dd>One authenticated endpoint in front of every MCP server.</dd></div>
+    <div><dt>Trial</dt><dd>One run of one case. Several trials per case show consistency.</dd></div>
+    <div><dt>Trace or transcript</dt><dd>The full record of a run: inputs, tool calls, reasoning, output.</dd></div>
+    <div><dt>Failure mode</dt><dd>A group of failures one change to the agent would fix.</dd></div>
+    <div><dt>Shadow mode</dt><dd>Running on live cases with nothing acting on the output.</dd></div>
+    <div><dt>Dynamic workflow</dt><dd>A script that coordinates many subagents and returns only the result.</dd></div>
+  </dl>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <p>Adapted from two Anthropic field notes: <a href="https://claude.com/resources/articles/how-anthropics-engineers-turn-ideas-into-ai-agents">How Anthropic's engineers turn ideas into AI agents</a> and <a href="https://claude.com/resources/articles/dont-let-infrastructure-slow-down-your-agent-build">Don't let infrastructure slow down your agent build</a>, with eval practice from <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Demystifying evals for AI agents</a>. Read them for the original framing. The route definitions, rating scale and templates in this skill are additions.</p>
+</div></footer>
+</body>
+</html>
