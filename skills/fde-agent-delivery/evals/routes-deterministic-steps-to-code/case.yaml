@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: routes-deterministic-steps-to-code
+expected_outcome: |
+  The response splits the reconciliation into steps instead of judging it as one thing.
+  It assigns the tolerance-based matching to plain code and treats only the break research
+  and note-writing as the agent candidate. It gives an explicit route (Build, Delay,
+  Redirect or Backlog), flags that the research logic is undocumented and has to be
+  written down, asks about or flags readiness (data access, a business DRI, SME time,
+  security review), and lists the slow items to start now.

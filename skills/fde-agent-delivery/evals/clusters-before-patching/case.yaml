@@ -1,0 +1,10 @@
+schema_version: "1.1"
+name: clusters-before-patching
+expected_outcome: |
+  The response advises against patching from one case and rerunning only that case. It
+  recommends grouping the 31 failures by failure mode and fixing the most common mode
+  first, rerunning the full set after any patch to catch regressions, and keeping a
+  held-out set out of the loop. It treats an approved expired passport as a likely
+  critical error that is tracked and reported separately from the general failure count,
+  and it suggests checking whether the fix belongs in a tool or code check instead of a
+  prompt line.

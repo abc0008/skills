@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: requests-week-one-infrastructure
+expected_outcome: |
+  The response gives a list of requests to file this week, each with the team to ask.
+  It covers read access to production data, API access and rate limits from the owners of
+  the loan and document systems, a governed gateway with eval and production kept apart,
+  a sandboxed runtime, transcript storage with an access and retention policy, written
+  security and compliance requirements before design, and SME time with a first few
+  written test cases. It says the requests go out in parallel because the waits add up.
