@@ -1,0 +1,99 @@
+{
+  "goal": "<WHAT IS TRUE FOR THE USER WHEN THIS IS DONE>",
+  "reader": "<WHO USES IT>",
+  "decisions": [
+    {
+      "question": "<QUESTION THAT CHANGED THE WORK?>",
+      "choice": "<ANSWER>",
+      "by": "user",
+      "why": "<REASON>"
+    },
+    {
+      "question": "<SMALLER CHOICE YOU MADE?>",
+      "choice": "<CHOICE>",
+      "by": "assumed",
+      "why": "<REASON>"
+    }
+  ],
+  "out_of_scope": [
+    "<WHAT TO LEAVE ALONE>"
+  ],
+  "artifacts": [
+    "<SOURCE FOLDER>/**"
+  ],
+  "frozen": [
+    "<ACCEPTANCE TESTS>/**"
+  ],
+  "loops": 12,
+  "patience": 3,
+  "access": {
+    "level": "wide",
+    "allow": [],
+    "tools": [],
+    "directories": []
+  },
+  "gates": [
+    {
+      "id": "C1",
+      "kind": "check",
+      "claim": "<NEW BEHAVIOUR WORKS>",
+      "run": "<COMMAND>",
+      "known_bad": "baseline",
+      "expect": "<TEXT THE FAILURE SHOULD CONTAIN>",
+      "blind_spot": "<WHAT IT CANNOT SEE>",
+      "covered_by": "L1"
+    },
+    {
+      "id": "S1",
+      "kind": "score",
+      "claim": "<WHAT IS BEING IMPROVED>",
+      "run": "<COMMAND THAT PRINTS A NUMBER LAST>",
+      "better": "lower",
+      "target": null,
+      "min_gain": 0,
+      "repeat": 3,
+      "blind_spot": "<HOW THE NUMBER COULD IMPROVE WITHOUT THE USER BENEFITING>",
+      "covered_by": "R1"
+    },
+    {
+      "id": "C2",
+      "kind": "check",
+      "when": "final",
+      "claim": "The full test suite passes",
+      "run": "<FULL SUITE COMMAND>",
+      "known_bad": {
+        "break": {
+          "file": "<SOURCE FILE>",
+          "find": "<LINE A TEST SHOULD PROTECT>",
+          "replace": "<BROKEN VERSION>"
+        }
+      },
+      "blind_spot": "Behaviour nobody wrote a test for",
+      "covered_by": "R2"
+    },
+    {
+      "id": "L1",
+      "kind": "look",
+      "claim": "The real thing looks and behaves right for a user",
+      "how": "<HOW TO RUN IT AND WHAT TO CAPTURE>"
+    },
+    {
+      "id": "R1",
+      "kind": "review",
+      "claim": "The goal is met for the user, not only for the checks",
+      "how": "Run the real thing. Look for inputs and paths the checks do not use."
+    },
+    {
+      "id": "R2",
+      "kind": "review",
+      "claim": "Nothing else broke, and the change contains nothing outside its scope",
+      "how": "Read the diff and the callers of what changed."
+    },
+    {
+      "id": "H1",
+      "kind": "human",
+      "claim": "The owner accepts the change",
+      "authorizes": "<ONE ACTION: open a PR / merge / deploy to staging>"
+    }
+  ]
+}

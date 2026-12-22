@@ -1,0 +1,7 @@
+entity,account,cause,amount,evidence,text
+1010 Birmingham,1400 Commercial loans,timing,-48250.00,T0145,Loan funded after GL cutoff; posts on day 1. The amount is $61.7K.
+2020 Nashville,1450 Accrued interest,duplicate,1876.45,T0146,Accrual batch posted twice in the GL.
+3030 Atlanta,2100 Deposits,sign flip,10820.00,T0147;T0148,Reversal carried with the wrong sign in the subledger.
+3030 Atlanta,1400 Commercial loans,transposition,-360.00,T0149;T0150,Digits swapped on a manual entry.
+1010 Birmingham,2300 Escrow,wrong entity,22300.00,T0151,Escrow posted to Birmingham in the GL; belongs to Nashville.
+2020 Nashville,2300 Escrow,wrong entity,-22300.00,T0152,Other side of the Birmingham escrow entry.

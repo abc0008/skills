@@ -1,0 +1,121 @@
+{
+  "copy": [
+    "scripts/finance_checks.py",
+    "assets/sample-tieout"
+  ],
+  "goal": "Find and explain every difference between <SOURCE A> and <SOURCE B> for <PERIOD>",
+  "reader": "<WHO USES THIS AND WHAT THEY DECIDE WITH IT>",
+  "decisions": [
+    {
+      "question": "What threshold needs an explanation?",
+      "choice": "<THRESHOLD>",
+      "by": "user",
+      "why": "<WHY>"
+    },
+    {
+      "question": "Where do the control totals come from?",
+      "choice": "<INDEPENDENT SOURCE>",
+      "by": "user",
+      "why": "A total copied from the extract proves nothing"
+    }
+  ],
+  "out_of_scope": [
+    "Posting any entry"
+  ],
+  "artifacts": [
+    "tieout/breaks.csv"
+  ],
+  "frozen": [
+    "tieout/config.json",
+    "tieout/sources/**",
+    "gate-checks/**"
+  ],
+  "loops": 8,
+  "patience": 3,
+  "access": {
+    "level": "wide",
+    "allow": [],
+    "tools": [],
+    "directories": []
+  },
+  "gates": [
+    {
+      "id": "C1",
+      "kind": "check",
+      "claim": "Both sides loaded in full: row counts and totals match independent control figures",
+      "run": "python3 gate-checks/finance_checks.py check tieout/config.json tieout/breaks.csv --only control",
+      "known_bad": "python3 gate-checks/finance_checks.py check gate-checks/sample-tieout/bad_control.json gate-checks/sample-tieout/good.csv --only control",
+      "expect": "control",
+      "blind_spot": "The right total can still come from the wrong period, entity or version",
+      "covered_by": "R1"
+    },
+    {
+      "id": "C2",
+      "kind": "check",
+      "claim": "Every difference over the threshold is explained and nothing is invented",
+      "run": "python3 gate-checks/finance_checks.py check tieout/config.json tieout/breaks.csv --only coverage",
+      "known_bad": "python3 gate-checks/finance_checks.py check gate-checks/sample-tieout/config.json gate-checks/sample-tieout/bad_coverage.csv --only coverage",
+      "expect": "missing",
+      "blind_spot": "Errors that offset inside one key net to zero and never appear",
+      "covered_by": "R1"
+    },
+    {
+      "id": "C3",
+      "kind": "check",
+      "claim": "The explanations for each key add up to its real difference, recomputed from source",
+      "run": "python3 gate-checks/finance_checks.py check tieout/config.json tieout/breaks.csv --only sums",
+      "known_bad": "python3 gate-checks/finance_checks.py check gate-checks/sample-tieout/config.json gate-checks/sample-tieout/bad_sums.csv --only sums",
+      "expect": "does not add up",
+      "blind_spot": "Right total, wrong split between causes",
+      "covered_by": "R2"
+    },
+    {
+      "id": "C4",
+      "kind": "check",
+      "claim": "Every explanation is backed by transactions that sum to it, each used once",
+      "run": "python3 gate-checks/finance_checks.py check tieout/config.json tieout/breaks.csv --only trace",
+      "known_bad": "python3 gate-checks/finance_checks.py check gate-checks/sample-tieout/config.json gate-checks/sample-tieout/bad_trace.csv --only trace",
+      "expect": "no evidence",
+      "blind_spot": "Real transactions can be cited under the wrong cause",
+      "covered_by": "R2"
+    },
+    {
+      "id": "C5",
+      "kind": "check",
+      "claim": "What is left unexplained is within the agreed limit",
+      "run": "python3 gate-checks/finance_checks.py check tieout/config.json tieout/breaks.csv --only residual",
+      "known_bad": "python3 gate-checks/finance_checks.py check gate-checks/sample-tieout/config.json gate-checks/sample-tieout/bad_residual.csv --only residual",
+      "expect": "unexplained",
+      "blind_spot": "A vague cause can hide an unexplained amount",
+      "covered_by": "R2"
+    },
+    {
+      "id": "C6",
+      "kind": "check",
+      "claim": "Every dollar and percentage in the commentary matches the data for that line",
+      "run": "python3 gate-checks/finance_checks.py check tieout/config.json tieout/breaks.csv --only text",
+      "known_bad": "python3 gate-checks/finance_checks.py check gate-checks/sample-tieout/config.json gate-checks/sample-tieout/bad_text.csv --only text",
+      "expect": "not in the data",
+      "blind_spot": "Direction words, basis points, counts and dates are not checked",
+      "covered_by": "R2"
+    },
+    {
+      "id": "R1",
+      "kind": "review",
+      "claim": "The sources and rules are right: period, entity scope, sign convention, key and threshold, and the control figures came from somewhere other than the extracts themselves",
+      "how": "Open the source files and config. Recut the comparison at a finer key, or by transaction, and look for errors that offset."
+    },
+    {
+      "id": "R2",
+      "kind": "review",
+      "claim": "The stated cause of each break is what the transactions show",
+      "how": "Cover every break if there are 25 or fewer. Otherwise cover all material ones, any vague cause, and a sample of the rest, and say which. Work from the transactions to a cause before reading the one given."
+    },
+    {
+      "id": "H1",
+      "kind": "human",
+      "claim": "The owner accepts the break list",
+      "authorizes": "Treat this break list as final and share it with <OWNER>. It does not allow posting any entry"
+    }
+  ]
+}
