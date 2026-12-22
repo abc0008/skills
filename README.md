@@ -16,7 +16,7 @@ This repository contains Codex skill packages.
 - `fde-agent-delivery`: Forward-deployed-engineer playbook for taking an AI agent from idea to production: use-case triage, the Agent Requirement Document, acceptance criteria, evals and hillclimbing, shadow mode, go-live sign-off, rollout and maintenance. Includes dynamic workflow templates, week-one infrastructure requests, and HTML explainers under `docs/`.
 
 - `reactflow-app-builder`: React Flow editors with custom nodes/edges, persistence, undo/redo, reference docs, helper scripts, and a starter app.
-- `gated-loop`: Drives a coding or analysis goal to a proven finish: early questions, one up-front permission approval, measured build loops with keep-or-revert, verification gates and an independent review. Includes Claude Code hooks, four subagents, four dynamic workflows, and ready-made checks for financial tie-out and variance work.
+- `gated-loop`: Drives a coding goal to a proven finish: early questions, one up-front permission approval, measured build loops with keep-or-revert, verification gates and an independent review. Includes Claude Code hooks, four subagents and four dynamic workflows.
 
 ## Layout
 

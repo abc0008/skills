@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for gate.py, hooks.py and finance_checks.py. Run: python3 scripts/test_gates.py"""
-import csv
+"""Tests for gate.py and hooks.py. Run: python3 scripts/test_gates.py"""
 import glob
 import json
 import os
@@ -13,7 +12,6 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
-FIN = os.path.join(HERE, "finance_checks.py")
 ENV = {k: v for k, v in os.environ.items() if k not in ("GATES_ROOT", "CLAUDE_PROJECT_DIR", "CLAUDE_CODE_SESSION_ID")}
 ENV["PYTHONDONTWRITEBYTECODE"] = "1"
 
@@ -92,7 +90,7 @@ class Rules(Project):
         self.assertIn("CLIMB", self.loop("50\ngood\n"))
         self.assertIn("NEEDS-REVIEW", self.loop("9\ngood\n"))
         self.assertIn("NEEDS-APPROVAL", self.verdict())
-        self.assertIn("COMPLETE", self.g("approve", "--gate", "H1", "--by", "Alex", "--words", "yes publish"))
+        self.assertIn("COMPLETE", self.g("approve", "--gate", "H1", "--by", "Sam", "--words", "yes publish"))
         self.assertIn("The climb", self.g("status", code=0))
         self.assertIn("Loop 2: plan a", self.read(".gates/log.md"))
 
@@ -273,7 +271,7 @@ class Climbing(Project):
         self.loop("50\ngood\n")
         self.assertIn("STOPPED", self.loop("40\ngood\n"))
         self.loop("5\ngood\n", code=3)
-        self.g("extend", "--loops", "1", "--by", "Alex", "--words", "one more", code=0)
+        self.g("extend", "--loops", "1", "--by", "Sam", "--words", "one more", code=0)
         self.assertIn("NEEDS-REVIEW", self.loop("5\ngood\n"))
 
     def test_relocking_does_not_refill_the_budget(self):
@@ -369,7 +367,7 @@ class Reviewing(Project):
         self.assertIn("not recorded", self.g("verdict", "v.md", code=2))
 
     def test_no_approval_before_review(self):
-        self.g("approve", "--gate", "H1", "--by", "Alex", "--words", "ok", code=1)
+        self.g("approve", "--gate", "H1", "--by", "Sam", "--words", "ok", code=1)
 
     def test_look_needs_fresh_evidence_and_words(self):
         self.g("unlock", "--reason", "add a look")
@@ -517,7 +515,7 @@ class Hooks(Project):
         self.g("access", "--grant")
         self.loop("5\ngood\n")
         self.verdict()
-        self.assertIn("taken back", self.g("approve", "--gate", "H1", "--by", "Alex", "--words", "yes"))
+        self.assertIn("taken back", self.g("approve", "--gate", "H1", "--by", "Sam", "--words", "yes"))
         self.assertEqual(self.settings()["permissions"], {"ask": ["Bash(*gate.py access --grant*)"]})
 
     def test_questions_are_free_early_and_turned_back_once_later(self):
@@ -549,71 +547,13 @@ class Hooks(Project):
         self.assertTrue(os.path.exists(os.path.join(self.d, ".gates/archive/01/log.md")))
 
 
-class Finance(unittest.TestCase):
-    def fin(self, *args):
-        p = subprocess.run([sys.executable, FIN, *args], capture_output=True, text=True)
-        return p.returncode, p.stdout + p.stderr
-
-    def test_samples(self):
-        for s in ("tieout", "variance"):
-            f = lambda n: os.path.join(SKILL, "assets", "sample-" + s, n)
-            for only in ("control", "coverage", "sums", "trace", "residual", "text"):
-                self.assertEqual(self.fin("check", f("config.json"), f("good.csv"), "--only", only)[0], 0, (s, only))
-                bad = ("bad_control.json", "good.csv") if only == "control" else ("config.json", f"bad_{only}.csv")
-                self.assertEqual(self.fin("check", *map(f, bad), "--only", only)[0], 1, (s, only))
-            self.assertEqual(self.fin("score", f("config.json"), f("good.csv"), f("answers.csv"))[0], 0)
-
-    def edited(self, change):
+class Template(unittest.TestCase):
+    def test_template_starts_and_wants_filling_in(self):
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d)
-        shutil.copytree(os.path.join(SKILL, "assets", "sample-tieout"), d, dirs_exist_ok=True)
-        with open(os.path.join(d, "good.csv"), newline="") as f:
-            data = list(csv.DictReader(f))
-        change(data)
-        with open(os.path.join(d, "r.csv"), "w", newline="") as f:
-            w = csv.DictWriter(f, data[0].keys())
-            w.writeheader()
-            w.writerows(data)
-        return os.path.join(d, "config.json"), os.path.join(d, "r.csv")
-
-    def test_reused_evidence_and_false_alarm(self):
-        c, f = self.edited(lambda r: r.append(dict(r[0])))
-        self.assertIn("double counted", self.fin("check", c, f, "--only", "trace")[1])
-        c, f = self.edited(lambda r: r.append(dict(r[0], account="1450 Accrued interest", amount="0")))
-        self.assertIn("false alarm", self.fin("check", c, f, "--only", "coverage")[1])
-
-    def test_text_rounding(self):  # the first break is 48,250.00
-        for text, code in (("$48.3K", 0), ("$48K", 0), ("($48,250)", 0), ("$0.05M", 0), ("$48.9K", 1),
-                           ("100% timing", 0), ("90% timing", 1), ("posted 31 Oct, 2 items", 0)):
-            c, f = self.edited(lambda r: r[0].update(text=text))
-            self.assertEqual(self.fin("check", c, f, "--only", "text")[0], code, text)
-
-    def test_missing_file_is_broken_not_failed(self):
-        c, _ = self.edited(lambda r: None)
-        self.assertEqual(self.fin("check", c, "nope.csv", "--only", "sums")[0], 3)
-
-    def test_templates(self):
-        for s in ("tieout", "variance", None):
-            d = tempfile.mkdtemp()
-            self.addCleanup(shutil.rmtree, d)
-            run = lambda *a: subprocess.run([sys.executable, os.path.join(HERE, "gate.py"), *a], cwd=d, capture_output=True, text=True, env=ENV)
-            self.assertEqual(run("init", os.path.join(SKILL, "assets", f"contract-{s}.json" if s else "contract.json")).returncode, 0)
-            self.assertIn("placeholders", run("lock", "--reason", "x").stderr)
-            if not s:
-                continue
-            p = os.path.join(d, ".gates", "contract.json")
-            with open(p) as f:
-                text = f.read()
-            with open(p, "w") as f:
-                f.write(text.replace("<", "").replace(">", ""))
-            self.assertIn("match no files", run("lock", "--reason", "x").stderr)
-            os.makedirs(os.path.join(d, s, "sources"))
-            for n in ("config.json", os.path.join("sources", "x.csv")):
-                with open(os.path.join(d, s, n), "w") as f:
-                    f.write("{}")
-            self.assertEqual(run("lock", "--reason", "x").returncode, 0)
-            out = run("prove")
-            self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+        run = lambda *a: subprocess.run([sys.executable, os.path.join(HERE, "gate.py"), *a], cwd=d, capture_output=True, text=True, env=ENV)
+        self.assertEqual(run("init", os.path.join(SKILL, "assets", "contract.json")).returncode, 0)
+        self.assertIn("placeholders", run("lock", "--reason", "x").stderr)
 
 
 if __name__ == "__main__":

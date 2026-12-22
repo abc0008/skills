@@ -421,13 +421,6 @@ def cmd_init(a):
         print(f"Filed the previous goal in .gates/archive/{n:02d}. Its learnings are still in learnings.md.")
     with open(a.template, encoding="utf-8") as f:
         c = json.load(f)
-    skill = os.path.dirname(HERE)
-    for item in c.pop("copy", []):  # checks live in the project so they can be frozen, read and committed
-        src, dst = os.path.join(skill, item), os.path.join(ROOT, "gate-checks", os.path.basename(item))
-        if os.path.exists(dst):
-            continue
-        os.makedirs(os.path.dirname(dst), exist_ok=True)
-        shutil.copytree(src, dst) if os.path.isdir(src) else shutil.copyfile(src, dst)
     for d in ("verdicts", "evidence", "objects", "bin"):
         os.makedirs(P[d], exist_ok=True)
     if os.path.realpath(HERE) != os.path.realpath(P["bin"]):
@@ -1060,7 +1053,7 @@ THE WORK (version {ver}). See every change with: python3 .gates/bin/gate.py diff
 {names(expand(c['artifacts']))}
 
 SOURCES AND RULES
-{names([f for f in expand(c.get('frozen', [])) if '/gate-checks/sample-' not in f])}
+{names(expand(c.get('frozen', [])))}
 
 HOW TO WORK
 - Reach key results by a different route from the work's own. Repeating its method repeats its mistake.
