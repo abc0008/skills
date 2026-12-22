@@ -17,6 +17,7 @@ This repository contains Codex skill packages.
 
 - `reactflow-app-builder`: React Flow editors with custom nodes/edges, persistence, undo/redo, reference docs, helper scripts, and a starter app.
 - `gated-loop`: Drives a coding goal to a proven finish: early questions, one up-front permission approval, measured build loops with keep-or-revert, verification gates and an independent review. Includes Claude Code hooks, four subagents and four dynamic workflows.
+- `gated-loop-jonbot`: Converts an engineering spec into finished work without changing what was asked. Freezes the ask and spec, traces every line, has a program do the math and unit conversions, loops through verification gates and two independent reviews, and writes `verifyANDexplain.html`. Works in Grok Build (formerly Cursor), Codex and Claude Code. **[Download the skill](https://github.com/abc0008/skills/raw/main/downloads/gated-loop-jonbot.skill)**, or see [setup](skills/gated-loop-jonbot/references/setup.md). A `.skill` file is a zip, so for tools that do not open it, rename it to `.zip` and unpack it into their skills folder.
 
 ## Hand-off files
 
