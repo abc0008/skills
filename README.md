@@ -18,6 +18,12 @@ This repository contains Codex skill packages.
 - `reactflow-app-builder`: React Flow editors with custom nodes/edges, persistence, undo/redo, reference docs, helper scripts, and a starter app.
 - `gated-loop`: Drives a coding goal to a proven finish: early questions, one up-front permission approval, measured build loops with keep-or-revert, verification gates and an independent review. Includes Claude Code hooks, four subagents and four dynamic workflows.
 
+## Hand-off files
+
+One Markdown file to give another coding agent, which installs the workflow it describes.
+
+- [`PROVE_IT.md`](handoffs/PROVE_IT.md): verification-gated spec work for Grok Build (formerly Cursor), Codex and similar agents. Builds a spec one milestone at a time, with checks, two independent reviewers and a proof at each step.
+
 ## Layout
 
 Each skill lives under `skills/<skill-name>/` and includes a `SKILL.md` entrypoint.
