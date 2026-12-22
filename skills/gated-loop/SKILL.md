@@ -1,6 +1,6 @@
 ---
 name: gated-loop
-description: Drive a coding or analysis goal to a proven finish. Settles ambiguity early with AskUserQuestion, gets one batch of permissions approved, then works on its own judgment to build, measure, look, keep or revert and learn until every gate passes and an independent reviewer agrees. Keeps log.md and learnings.md, holds the session on the goal with hooks, and fans out to subagents and dynamic workflows (Fable plans and reviews, Opus and Sonnet build). Use when the user types /gated-loop, or says loop until it's right, keep going until it's done, hill climb, iterate toward a goal, verification gates, GO/NO-GO, make it faster or more accurate, or run it overnight or unattended. Good for features, hard bugs, migrations, refactors, performance, UI, prompt and agent quality, and financial tie-out or variance work. Not for quick edits, one-off questions, or work where taste is the only test.
+description: Drive a coding goal to a proven finish. Settles ambiguity early with AskUserQuestion, gets one batch of permissions approved, then works on its own judgment to build, measure, look, keep or revert and learn until every gate passes and an independent reviewer agrees. Keeps log.md and learnings.md, holds the session on the goal with hooks, and fans out to subagents and dynamic workflows (Fable plans and reviews, Opus and Sonnet build). Use when the user types /gated-loop, or says loop until it's right, keep going until it's done, hill climb, iterate toward a goal, verification gates, GO/NO-GO, make it faster or more accurate, or run it overnight or unattended. Good for features, hard bugs, migrations, refactors, performance, UI, data pipelines, and prompt or agent quality. Not for quick edits, one-off questions, or work where taste is the only test.
 ---
 
 # Gated loop
@@ -45,7 +45,7 @@ If `.gates/` already holds an unfinished goal, run `gate.py resume` and carry on
 
 ## 3. Write the contract
 
-Fill in `.gates/contract.json`. `references/gates.md` has recipes for features, bugs, migrations, performance, UI, data and prompts. For tie-outs and variance, start from `assets/contract-tieout.json` or `-variance.json` and read `references/finance.md`.
+Fill in `.gates/contract.json`. `references/gates.md` has recipes for features, bugs, migrations, performance, UI, data and prompts.
 
 - **goal**: the outcome for the user, not the steps. Leave the method open.
 - **decisions**: what was asked and answered, and what you assumed.
@@ -103,7 +103,7 @@ From here the person expects results, not questions. They have made the big deci
 
 - Pick the option that best serves the goal. If two are close, take the one that is easier to undo.
 - If it is cheap to find out, try both and measure. That beats asking, and it beats arguing.
-- Record it: `gate.py decide "Round half up or half even?" --choice "half even" --why "matches the ledger export"`. It goes on the status page and in the reviewer's brief, so a wrong call gets caught without stopping the work.
+- Record it: `gate.py decide "Keep empty rows in the export?" --choice "yes" --why "the current export keeps them"`. It goes on the status page and in the reviewer's brief, so a wrong call gets caught without stopping the work.
 - Small side effects, odd warnings, failed installs, a flaky tool, a missing detail: handle them and mention them at the end.
 
 Stop for the person only if a wrong guess would do harm that cannot be undone, would reach outside this machine, would change what they asked for, or needs something only they have. Even then, use `gate.py block` for that part and keep working on the rest. With hooks on, a first question in mid-climb is turned back to you. If it meets that bar, ask again and it goes through.
@@ -121,7 +121,7 @@ The runner writes `log.md` as you go. Read `learnings.md` before choosing each n
 ### Keep it true
 
 - Never change a threshold, an expected value, a test or an input to reach a pass. If a rule is wrong, say so, `unlock` with the reason, fix it, and lock again. The status page shows every rule change.
-- Test what you changed in each loop. Mark the full suite `"when": "final"` so it runs once the rest passes. Go deeper for migrations and anything that touches financial numbers.
+- Test what you changed in each loop. Mark the full suite `"when": "final"` so it runs once the rest passes. Go deeper where a mistake is costly, such as migrations, stored data, security and money.
 - Keep each loop's checks quick, under a minute if you can. Fast loops mean more loops.
 - Note other work you notice, and leave it alone.
 

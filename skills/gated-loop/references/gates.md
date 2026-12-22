@@ -48,7 +48,7 @@ Give `expect` some text from the right failure. A test that fails because of a t
 
 **Prompt, agent or model quality.** A score on a fixed set of cases, and a second set held back and run with `"when": "final"`. If the first climbs and the second does not, you are fitting the examples. Track cost or latency as its own score.
 
-**Data pipeline or report.** Row counts and totals against an independent source, a recomputation by another route, and a look at real rows. Tie-outs and variance have ready-made checks in `finance.md`.
+**Data pipeline or report.** Row counts and totals against an independent source, a recomputation by another route, and a look at real rows.
 
 **Open-ended work** (a game, an engine, a design). Start with the crudest fair score you can compute, such as win rate against the last best version. Improve the measure when it stops matching what you see, and record that as a rule change.
 
