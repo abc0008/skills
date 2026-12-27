@@ -1,0 +1,5 @@
+entity,role,fte_begin,hires,departures,transfers,fte_end,open_reqs,avg_fte_actual,avg_fte_budget,avg_fte_prior,salary_actual,salary_budget,salary_prior
+Commercial,Producer,73,4,2,0,75,3,74,78,73,3350000,3500000,3290000
+Commercial,Support,112,3,3,0,112,1,112,112,112,2580000,2580000,2565000
+Retail,Producer,45,1,3,0,43,5,44,48,45,1240000,1330000,1250000
+Retail,Support,203,9,8,0,204,2,204,203,202,2960000,2910000,2905000
