@@ -277,10 +277,11 @@ def with_totals(items, label_keys, sum_keys):
     yield ["All", "Total"], {k: sum(i[k] for i in items) for k in sum_keys}
 
 
-def check_roll(start, moves, end, line, what):
+def check_roll(start, moves, end, item, what, exceptions):
+    """Record a supplied rollforward that does not foot. Never plug the gap."""
     gap = end - start - moves
     if abs(gap) > max(1.0, abs(end) * 1e-6):
-        sys.exit(f"row {line}: {what} rollforward does not foot (gap {gap:,.2f})")
+        exceptions.append([item["entity"], item["product"], what, money(gap)])
 
 
 def run_balances(args):
@@ -290,7 +291,7 @@ def run_balances(args):
     rows, _ = read_rows(args.file, ["entity", "product", "side"] + flows + rates + commits)
     if not rows:
         sys.exit("no data rows")
-    items = []
+    items, exceptions = [], []
     for n, row in enumerate(rows, start=2):
         side = row["side"].strip().lower()
         if side not in ("asset", "liability"):
@@ -300,7 +301,8 @@ def run_balances(args):
         if item["production"] < 0 or item["runoff"] < 0:
             sys.exit(f"row {n}: enter production and runoff as positive amounts")
         check_roll(item["begin_bal"], item["production"] + item["existing_net"]
-                   - item["runoff"] + item["other"], item["end_bal"], n, "balance")
+                   - item["runoff"] + item["other"], item["end_bal"], item, "Balance",
+                   exceptions)
         item["net"] = item["end_bal"] - item["begin_bal"]
         sign = 1 if side == "asset" else -1
         for tag, flow in (("prod", "production"), ("runoff", "runoff")):
@@ -313,8 +315,14 @@ def run_balances(args):
         if item["has_commit"]:
             item.update({k: number(row, k, n) for k in commits})
             check_roll(item["commit_begin"], item["commit_new"] - item["commit_off"],
-                       item["commit_end"], n, "commitment")
+                       item["commit_end"], item, "Commitment", exceptions)
         items.append(item)
+
+    if exceptions:
+        print("\nEXCEPTIONS: supplied figures that do not foot. Shown as supplied, "
+              "not adjusted.\n")
+        emit(["Entity", "Product", "Rollforward", "Ending less components"],
+             exceptions, "md")
 
     for side, name in (("asset", "Loans and other assets"), ("liability", "Deposits and funding")):
         group = [i for i in items if i["side"] == side]

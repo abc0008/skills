@@ -94,7 +94,9 @@ Explain an item that breaches **either** test, and lead with items that breach b
 python scripts/variance_engine.py balances balances.csv
 ```
 
-One row per entity and product (layout in `assets/sample_balances.csv`). It returns the outstandings and commitments rollforwards, and the rate, FTP and spread on production against runoff. Show average and period-end balances: the average explains this period's NII, and the period-end shows where next period starts.
+One row per entity and product (layout in `assets/sample_balances.csv`). Production, runoff and line draws are **supplied inputs**: never derive them from balance changes or plug them. Line draws are not production. If one is missing, say so and ask for it.
+
+The script returns the outstandings and commitments rollforwards, and the rate, FTP and spread on production against runoff. Show average and period-end balances: the average explains this period's NII, and the period-end shows where next period starts.
 
 ## PPNR
 

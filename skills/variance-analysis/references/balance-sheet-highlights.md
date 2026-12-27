@@ -10,7 +10,16 @@ This section opens the report because it supplies the "why" for FTP-adjusted NII
 python scripts/variance_engine.py balances balances.csv
 ```
 
-Layout is in `assets/sample_balances.csv`: one row per entity and product, for one period. Run it again on the comparison period to say whether production and runoff rose or fell. The script stops if a rollforward does not foot.
+Layout is in `assets/sample_balances.csv`: one row per entity and product, for one period. Run it again on the comparison period to say whether production and runoff rose or fell. The script lists any rollforward that does not foot at the top, and leaves the figures as supplied.
+
+## Production, runoff and line draws are inputs
+
+These figures are supplied by the bank's production and loan or deposit systems. Report them; do not derive them.
+
+- **Line draws are not production.** They stay in "Existing, net".
+- Never back into production, runoff or draws from the change in balances, and never plug one to make a rollforward foot.
+- If a figure was not supplied, say "not provided" and ask for it. The net change in balances can still be reported. The script needs every balance column, so leave that product out of the file and list it as missing. Do not enter zero.
+- If supplied figures do not foot to the ending balance, show the difference as an exception and name the source to check.
 
 ## Rollforward
 
@@ -23,7 +32,7 @@ Layout is in `assets/sample_balances.csv`: one row per entity and product, for o
 | Runoff | Payoffs, maturities, scheduled amortization | Closed accounts, matured CDs not renewed |
 | Other | Charge-offs, sales, transfers, acquired balances | Transfers, acquired balances |
 
-Banks draw these lines differently, so state the definitions used. In particular, say whether renewals count as production (they should not add to it unless new money is advanced) and whether amortization sits in runoff.
+The columns describe what each supplied figure should contain. If the source treats renewals or amortization differently, note it; do not reclassify the amounts.
 
 - **Average and period-end.** Show both. The period-end change shows momentum; the average drives this period's NII. Ending above average is a tailwind for next period.
 - **Production / runoff** above 1.0x means new business outran attrition, before flows in existing accounts. Growth that depends on line draws is less durable than growth from production.
