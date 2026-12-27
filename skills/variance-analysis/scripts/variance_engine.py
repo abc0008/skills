@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """Variance math for bank FP&A. Standard library only.
 
-  nii    Rate / volume / mix / day-count attribution of net interest income,
-         on a gross basis or an FTP-adjusted (spread) basis.
-  lines  Fee income, expense and provision variances against any number of
-         comparison columns, grouped by any mix of GL rollup and entity.
+  balances   Loan, deposit and commitment rollforward: production against runoff,
+             and the rate, FTP and spread on each.
+  headcount  FTE rollforward, and salary variance split into FTE and pay rate.
+  nii        Rate / volume / mix / day-count attribution of net interest income,
+             on a gross basis or an FTP-adjusted (spread) basis.
+  lines      Fee income, expense and provision variances against any number of
+             comparison columns, grouped by any mix of GL rollup and entity.
 
-Every variance is signed by its effect on pre-tax income: positive is
-favorable, negative is unfavorable. Input layouts are in assets/.
+Every income and expense variance is signed by its effect on pre-tax income:
+positive is favorable, negative is unfavorable. Input layouts are in assets/.
 """
 import argparse
 import csv
@@ -261,10 +264,158 @@ def run_lines(args):
               "adds to its pre-tax effect.")
 
 
+# ----------------------------------------------------------- balances
+
+
+def with_totals(items, label_keys, sum_keys):
+    """Yield (labels, sums) per item, per first label, and for everything."""
+    for first in dict.fromkeys(i[label_keys[0]] for i in items):
+        group = [i for i in items if i[label_keys[0]] == first]
+        for i in group:
+            yield [i[k] for k in label_keys], {k: i[k] for k in sum_keys}
+        yield [first, "Total"], {k: sum(i[k] for i in group) for k in sum_keys}
+    yield ["All", "Total"], {k: sum(i[k] for i in items) for k in sum_keys}
+
+
+def check_roll(start, moves, end, line, what):
+    gap = end - start - moves
+    if abs(gap) > max(1.0, abs(end) * 1e-6):
+        sys.exit(f"row {line}: {what} rollforward does not foot (gap {gap:,.2f})")
+
+
+def run_balances(args):
+    flows = ["begin_bal", "production", "existing_net", "runoff", "other", "end_bal"]
+    rates = ["prod_rate", "prod_ftp", "runoff_rate", "runoff_ftp"]
+    commits = ["commit_begin", "commit_new", "commit_off", "commit_end"]
+    rows, _ = read_rows(args.file, ["entity", "product", "side"] + flows + rates + commits)
+    if not rows:
+        sys.exit("no data rows")
+    items = []
+    for n, row in enumerate(rows, start=2):
+        side = row["side"].strip().lower()
+        if side not in ("asset", "liability"):
+            sys.exit(f"row {n}: side must be 'asset' or 'liability'")
+        item = dict(entity=row["entity"].strip(), product=row["product"].strip(), side=side)
+        item.update({k: number(row, k, n) for k in flows})
+        if item["production"] < 0 or item["runoff"] < 0:
+            sys.exit(f"row {n}: enter production and runoff as positive amounts")
+        check_roll(item["begin_bal"], item["production"] + item["existing_net"]
+                   - item["runoff"] + item["other"], item["end_bal"], n, "balance")
+        item["net"] = item["end_bal"] - item["begin_bal"]
+        sign = 1 if side == "asset" else -1
+        for tag, flow in (("prod", "production"), ("runoff", "runoff")):
+            if item[flow]:
+                rate, ftp = number(row, f"{tag}_rate", n), number(row, f"{tag}_ftp", n)
+                item[f"{tag}_rates"] = (rate, ftp, sign * (rate - ftp))
+            else:
+                item[f"{tag}_rates"] = None
+        item["has_commit"] = any((row[k] or "").strip() for k in commits)
+        if item["has_commit"]:
+            item.update({k: number(row, k, n) for k in commits})
+            check_roll(item["commit_begin"], item["commit_new"] - item["commit_off"],
+                       item["commit_end"], n, "commitment")
+        items.append(item)
+
+    for side, name in (("asset", "Loans and other assets"), ("liability", "Deposits and funding")):
+        group = [i for i in items if i["side"] == side]
+        if not group:
+            continue
+        print(f"\n{name}: outstandings\n")
+        keys = flows[:5] + ["end_bal", "net"]
+        table = []
+        for label, d in with_totals(group, ("entity", "product"), keys):
+            cover = f"{d['production'] / d['runoff']:.1f}x" if d["runoff"] else "n/m"
+            table.append(label + [money(d["begin_bal"]), money(d["production"]),
+                                  money(d["existing_net"]), money(-d["runoff"]),
+                                  money(d["other"]), money(d["end_bal"]),
+                                  money(d["net"]), cover])
+        emit(["Entity", "Product", "Beginning", "Production", "Existing, net", "Runoff",
+              "Other", "Ending", "Net change", "Production / runoff"], table, "md")
+
+        committed = [i for i in group if i["has_commit"]]
+        if committed:
+            print(f"\n{name}: commitments (funded and unfunded)\n")
+            table = []
+            for label, d in with_totals(committed, ("entity", "product"),
+                                        commits + ["begin_bal", "end_bal"]):
+                used = [f"{d[b] / d[c]:.1%}" if d[c] else "n/m" for b, c in
+                        (("begin_bal", "commit_begin"), ("end_bal", "commit_end"))]
+                table.append(label + [money(d["commit_begin"]), money(d["commit_new"]),
+                                      money(-d["commit_off"]), money(d["commit_end"]),
+                                      money(d["commit_end"] - d["end_bal"])] + used)
+            emit(["Entity", "Product", "Beginning", "New", "Expired or paid off", "Ending",
+                  "Unfunded", "Funded, beginning", "Funded, ending"], table, "md")
+
+        print(f"\n{name}: production against runoff, rate and FTP\n")
+        table = []
+        for i in group:
+            new, old = i["prod_rates"], i["runoff_rates"]
+            cells = [f"{v:.2f}%" for v in new] if new else ["n/a"] * 3
+            cells += [f"{v:.2f}%" for v in old] if old else ["n/a"] * 3
+            cells.append(f"{(new[2] - old[2]) * 100:+.0f}" if new and old else "n/a")
+            annual = ((i["production"] * new[2] if new else 0)
+                      - (i["runoff"] * old[2] if old else 0)) / 100
+            table.append([i["entity"], i["product"]] + cells + [money(annual)])
+        word = "yield" if side == "asset" else "cost"
+        emit(["Entity", "Product", f"New {word}", "New FTP", "New spread",
+              f"Runoff {word}", "Runoff FTP", "Runoff spread", "Spread gap, bps",
+              "Annual spread NII, production less runoff"], table, "md")
+
+
+# ---------------------------------------------------------- headcount
+
+
+def run_headcount(args):
+    roll = ["fte_begin", "hires", "departures", "transfers", "fte_end", "open_reqs"]
+    pay = [f"{m}_{v}" for m in ("avg_fte", "salary") for v in ("actual", "budget", "prior")]
+    rows, _ = read_rows(args.file, ["entity", "role"] + roll + pay)
+    if not rows:
+        sys.exit("no data rows")
+    items = []
+    for n, row in enumerate(rows, start=2):
+        item = dict(entity=row["entity"].strip(), role=row["role"].strip())
+        item.update({k: number(row, k, n) for k in roll + pay})
+        gap = (item["fte_begin"] + item["hires"] - item["departures"]
+               + item["transfers"] - item["fte_end"])
+        if abs(gap) > 0.05:
+            sys.exit(f"row {n}: FTE rollforward does not foot (gap {gap:,.2f})")
+        for base in ("budget", "prior"):
+            f1, f0 = item["avg_fte_actual"], item[f"avg_fte_{base}"]
+            s1, s0 = item["salary_actual"], item[f"salary_{base}"]
+            if (not f1 and s1) or (not f0 and s0):
+                sys.exit(f"row {n}: salary with zero average FTE")
+            # With no FTE on one side there is no pay-rate change to measure.
+            cost0 = s0 / f0 if f0 else (s1 / f1 if f1 else 0.0)
+            item[f"fte_{base}"] = -(f1 - f0) * cost0
+            item[f"rate_{base}"] = -(s1 - s0) - item[f"fte_{base}"]
+            item[f"var_{base}"] = -(s1 - s0)
+        items.append(item)
+
+    print("\nFTE rollforward\n")
+    table = [label + [f"{d[k]:,.1f}" for k in roll]
+             + [f"{d['avg_fte_actual'] - d['avg_fte_budget']:+,.1f}"]
+             for label, d in with_totals(items, ("entity", "role"), roll + pay)]
+    emit(["Entity", "Role", "Beginning", "Hires", "Departures", "Transfers", "Ending",
+          "Open roles", "Average vs budget"], table, "md")
+    print("\nSalary variance, F/(U)\n")
+    keys = [f"{e}_{b}" for b in ("budget", "prior") for e in ("var", "fte", "rate")]
+    table = [label + [money(d[k]) for k in keys]
+             for label, d in with_totals(items, ("entity", "role"), keys)]
+    emit(["Entity", "Role", "vs budget", "FTE", "Pay rate", "vs prior", "FTE", "Pay rate"],
+         table, "md")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
+
+    for name, run, text in (
+            ("balances", run_balances, "production vs runoff rollforward"),
+            ("headcount", run_headcount, "FTE rollforward and salary variance")):
+        command = sub.add_parser(name, help=text)
+        command.add_argument("file")
+        command.set_defaults(run=run)
 
     nii = sub.add_parser("nii", help="rate/volume attribution of NII")
     nii.add_argument("file")

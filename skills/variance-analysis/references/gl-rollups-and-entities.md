@@ -42,6 +42,26 @@ Use the bank's own chart of accounts and hierarchy when available. The rollups b
 - Efficiency ratio = non-interest expense / (NII + non-interest income). State whether amortization, merger items, securities gains and tax-equivalent adjustments are included. For an LOB, use FTP-adjusted NII, and say whether allocations are in.
 - Operating leverage = revenue growth % - expense growth %.
 
+## Headcount and hiring
+
+The callout answers four questions: how many people, at what cost, doing what, and what comes next.
+
+| Measure | Formula |
+|---|---|
+| Ending FTE | Beginning + hires - departures + transfers |
+| Vacancy | Budgeted FTE - actual FTE, on the same date |
+| FTE effect on salary | Change in average FTE x comparison cost per FTE |
+| Pay-rate effect | The rest of the salary change: merit, new-hire pay, role mix, overtime |
+| Turnover, annualized | Departures / average FTE x (12 / months) |
+| Producer ramp | Months from hire to budgeted production |
+
+- Use **average** FTE for expense and **ending** FTE for run-rate.
+- Split producers (bankers, mortgage officers, advisors) from support. An unfilled producer role saves salary now and costs production later, so give both sides.
+- Add contractors who cover vacancies, or the saving is overstated.
+- Show signing bonuses, severance and recruiting fees as one-time.
+- Put a date and dollar amount on the hiring plan: "three producers start in Q3, adding about $X a quarter".
+- Tie new producers to pipeline and production in the balance sheet section.
+
 ## Entity views
 
 The same dollars can be viewed two ways:

@@ -1,6 +1,6 @@
 ---
 name: variance-analysis
-description: "Internal FP&A variance analysis and commentary for a regional bank, on an FTP-adjusted basis. Use for: (1) net interest income and NIM variances with rate/volume/mix/day-count attribution, (2) non-interest income and operating expense variances by GL rollup, (3) LOB or Region/Market/Branch performance reviews, (4) MoM, QoQ, YoY and CY YTD vs PY YTD comparisons, (5) actual vs budget or forecast, (6) funds transfer pricing and internal profitability questions, (7) judging results against industry averages by segment, (8) flash reports, bridges, trends and forecast accuracy. Triggers: variance, flux, budget vs actual, actual vs forecast, MoM, QoQ, YoY, YTD, rate volume, NII, NIM, FTP, funding credit, deposit spread, LOB profitability, branch P&L, efficiency ratio, NIE, NIR, fee income, flash report, management reporting."
+description: "Internal FP&A variance analysis and commentary for a regional bank, on an FTP-adjusted basis. Use for: (1) net interest income and NIM variances with rate/volume/mix/day-count attribution, (2) loan and deposit highlights with production vs runoff, and non-interest income, expense and headcount variances, (3) LOB or Region/Market/Branch performance reviews, (4) MoM, QoQ, YoY and CY YTD vs PY YTD comparisons, (5) actual vs budget or forecast, (6) funds transfer pricing and internal profitability questions, (7) judging results against industry averages by segment, (8) flash reports, bridges, trends and forecast accuracy. Triggers: variance, flux, budget vs actual, actual vs forecast, MoM, QoQ, YoY, YTD, rate volume, NII, NIM, FTP, funding credit, deposit spread, LOB profitability, branch P&L, PPNR, production, runoff, commitments, headcount, NIE, NIR, fee income, flash report, management reporting."
 ---
 
 # Bank FP&A Variance Analysis
@@ -12,20 +12,46 @@ Explain why a bank's internal results moved, for finance and line-of-business le
 1. **Set the scope.** Period, comparison, entity view, and basis (FTP-adjusted or GAAP/gross). If the user did not say, use FTP-adjusted for any entity below the consolidated bank, gross for the consolidated bank, and state the choice.
 2. **Check the data before explaining it.** Run the tie-outs below. An unreconciled difference is an exception to report, never a business driver.
 3. **Compute.** Use `scripts/variance_engine.py` rather than mental arithmetic. It needs only Python's standard library.
-4. **Screen for materiality**, then rank by dollar effect on pre-tax income.
+4. **Screen for materiality.** Within each section of the report, rank by dollar effect.
 5. **Find the driver** in balances, rates, accounts, FTEs, transactions or journal detail. If the data does not show one, write "driver not identified" and name who or what would settle it.
 6. **Classify and judge** each material item: timing, one-time, run-rate or methodology; then the three-way verdict below.
-7. **Write it up** with a template from `references/report-templates.md`.
+7. **Write it up** in the narrative order below, with a template from `references/report-templates.md`.
 
 Read the reference for the part you are working on:
 
 | Need | Read |
 |---|---|
+| Outstandings, commitments, production vs runoff | `references/balance-sheet-highlights.md` |
 | Rate/volume/mix, day count, NIM attribution, betas | `references/nii-rate-volume.md` |
 | FTP mechanics, funding center, allocations, RAROC, double counting | `references/ftp-profitability.md` |
-| Expense and fee rollups, their drivers, entity views | `references/gl-rollups-and-entities.md` |
+| Expense and fee rollups, headcount and hiring, entity views | `references/gl-rollups-and-entities.md` |
 | Industry ranges by segment (**mock data**) | `references/industry-benchmarks.md` |
 | Report layouts and a worked example with commentary | `references/report-templates.md` |
+
+## Narrative order
+
+Every performance narrative follows this sequence, at every entity level. Open with a one-sentence headline, then:
+
+**Part 1. Balance sheet highlights** (loans, then deposits)
+
+1. Outstandings and commitments
+2. Rates and FTP: yield or cost, transfer rate, spread
+3. Production against runoff, for the balances and commitments in 1 and for the rates and spreads in 2
+
+**Part 2. Income statement**
+
+4. **PPNR** first: the total, F/(U), and how much came from NII, non-interest revenue and expense
+5. **FTP-adjusted NII**, linked back to Part 1. Each volume, mix and rate effect names the balance sheet highlight that caused it
+6. **Non-interest revenue** by rollup
+7. **Expense** by rollup
+8. **Headcount and hiring callout**, set apart in its own box
+
+Close with credit cost and the walk from PPNR to pre-tax income, then the verdict and outlook.
+
+- Keep the order fixed, and rank by materiality **inside** each section. If the largest item falls late in the order (provision, for example), name it in the headline.
+- A flash report keeps the same order with one line per section. A question about one line gets an answer on that line only.
+- Do not repeat a balance sheet fact in the NII section. Refer to it and give its dollar effect.
+- If the data for a section is missing, keep the heading and say what is missing.
 
 ## Comparisons
 
@@ -62,7 +88,24 @@ Use the bank's own thresholds when given. Otherwise:
 
 Explain an item that breaches **either** test, and lead with items that breach both. Scale the dollar tests to the period: these suit a month or quarter; raise them for YTD. Also explain, whatever the size, offsetting variances hidden inside a quiet total, a third consecutive miss in the same direction, and any change in provision, net charge-offs or nonperformers.
 
-## Net interest income
+## Balance sheet highlights
+
+```bash
+python scripts/variance_engine.py balances balances.csv
+```
+
+One row per entity and product (layout in `assets/sample_balances.csv`). It returns the outstandings and commitments rollforwards, and the rate, FTP and spread on production against runoff. Show average and period-end balances: the average explains this period's NII, and the period-end shows where next period starts.
+
+## PPNR
+
+`PPNR = FTP-adjusted NII + non-interest revenue - non-interest expense`
+
+- It comes before provision and taxes. State whether expense includes allocations, and use the same basis in every period.
+- Bridge the change in three pieces (NII, non-interest revenue, expense) before explaining any one of them.
+- Show reported PPNR, and PPNR without one-time items when those are material.
+- For the consolidated bank, add the funding center so entity PPNR ties to the total.
+
+## FTP-adjusted net interest income
 
 Always split the change; never stop at "higher rates and volume".
 
@@ -99,7 +142,7 @@ Then explain what sits behind the effects:
 - Label shared or shadow revenue credits, and eliminate them at consolidation.
 - Never infer the bank's FTP curve, tenors, liquidity premium or allocation rules. Ask, or state the assumption.
 
-## Non-interest income and operating expense
+## Non-interest revenue and expense
 
 ```bash
 python scripts/variance_engine.py lines gl.csv --by rollup,gl_line --vs budget,prior_quarter
@@ -113,6 +156,22 @@ Any columns can be grouped, and any number columns can be compared (layout in `a
 3. Turn the line into its driver: FTEs times average cost, accounts times fee per account, transactions times rate, locks times margin.
 4. Test for broad or concentrated: "11 of 14 branches were over" and "one branch explains 90%" call for different actions.
 5. Separate direct expense from allocations. An allocation variance belongs to the unit that spent the money.
+
+### Headcount and hiring callout
+
+```bash
+python scripts/variance_engine.py headcount headcount.csv
+```
+
+Always include this callout after expense, even when compensation is on budget, because vacancies can hide a pay-rate overrun. Cover:
+
+- **FTE rollforward:** beginning, hires, departures, transfers, ending; and average against budget
+- **Salary variance** split into FTE and pay rate
+- **Producers apart from support:** hires, losses and open producer roles, with the production they are expected to bring
+- **Open roles and start dates**, and what filling them adds to the expense run-rate
+- **The link back:** whether producer hiring or loss shows up in Part 1 production
+
+Use roles and counts, never names or individual pay. Combine any group so small that a person's pay could be worked out. Layout is in `assets/sample_headcount.csv`.
 
 ## Is the result good?
 
@@ -143,6 +202,9 @@ When the user supplies real peer data, use that instead. The `bank-peer-comparis
 
 Run these first, and list any failure at the top of the report:
 
+- Balance and commitment rollforwards foot, and ending balances match the GL.
+- NII, non-interest revenue and expense sum to PPNR.
+- Average FTE and salary cover the same people as the compensation lines.
 - Entities sum to the consolidated total, including eliminations and corporate/other.
 - FTP charges less credits equal the funding center's offset.
 - LOB total equals geography total for the same line.
@@ -162,7 +224,7 @@ Each material item gets four parts, in two to four sentences:
 
 > Weak: "NII was unfavorable due to lower rates and deposit mix."
 >
-> Strong: "Commercial NII of $18.8MM fell $115K (0.6%) from Q1, or $325K before the extra day. Noninterest-bearing DDA averaged $40MM lower, costing $361K at the transfer credit; C&I yields fell 13 bps, costing $402K, of which a lower FTP charge returned $247K."
+> Strong: "Commercial NII of $18.8MM fell $115K (0.6%) from Q1, or $325K before the extra day. The DDA outflow described above cost $361K at the transfer credit; C&I yields fell 13 bps, costing $402K, of which a lower FTP charge returned $247K."
 
 ### Writing style
 
