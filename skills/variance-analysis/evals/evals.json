@@ -1,0 +1,23 @@
+{
+  "skill_name": "variance-analysis",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Explain why Commercial and Retail net interest income changed from Q1 (90 days) to Q2 (91 days) using the attached file.",
+      "expected_output": "Runs the script on an FTP-adjusted basis; gives days, volume, mix, customer rate and FTP rate effects; Commercial is $115K unfavorable ($325K before the extra day) with the DDA decline costing $361K; reconciles entity NII to consolidated NII through the funding center.",
+      "files": ["assets/sample_nii.csv"]
+    },
+    {
+      "id": 2,
+      "prompt": "Break down fees and expenses against budget by GL rollup, then by region, market and branch.",
+      "expected_output": "Uses F/(U) signs; leads with provision ($650K unfavorable) and swap income ($440K unfavorable); both cuts total $1,093K unfavorable; does not invent a cause for provision.",
+      "files": ["assets/sample_lines.csv"]
+    },
+    {
+      "id": 3,
+      "prompt": "Is our C&I loan spread of 2.42% good? It was 2.47% last quarter.",
+      "expected_output": "Compares with the prior quarter, asks for or notes the missing budget, places it in the segment range, and labels the benchmark as illustrative so it does not drive the conclusion.",
+      "files": []
+    }
+  ]
+}

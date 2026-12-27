@@ -1,0 +1,18 @@
+lob,region,market,branch,rollup,gl_line,type,actual,budget,forecast,prior_quarter,prior_year
+Commercial,North,Metro,Main Office,Noninterest income,Treasury management fees,revenue,2140000,2050000,2110000,2080000,1905000
+Commercial,North,Metro,Main Office,Noninterest income,Swap and capital markets,revenue,610000,1050000,700000,1240000,820000
+Commercial,South,Coastal,Harbor,Noninterest income,Treasury management fees,revenue,890000,910000,885000,875000,840000
+Commercial,North,Metro,Main Office,Compensation,Salaries,expense,4310000,4480000,4350000,4265000,4120000
+Commercial,North,Metro,Main Office,Compensation,Incentives,expense,980000,900000,950000,870000,845000
+Commercial,South,Coastal,Harbor,Compensation,Salaries,expense,1620000,1600000,1615000,1590000,1540000
+Commercial,North,Metro,Main Office,Provision,Provision for credit losses,provision,1850000,1200000,1500000,1100000,980000
+Retail,North,Metro,Main Office,Noninterest income,Deposit service charges,revenue,1120000,1180000,1130000,1105000,1165000
+Retail,North,Metro,Main Office,Noninterest income,Card and interchange,revenue,1430000,1390000,1415000,1310000,1360000
+Retail,South,Coastal,Harbor,Noninterest income,Deposit service charges,revenue,540000,560000,545000,532000,558000
+Retail,South,Coastal,Harbor,Noninterest income,Mortgage banking,revenue,720000,560000,650000,470000,610000
+Retail,North,Metro,Main Office,Compensation,Salaries,expense,2890000,2950000,2900000,2870000,2810000
+Retail,South,Coastal,Harbor,Compensation,Salaries,expense,1310000,1290000,1305000,1285000,1230000
+Retail,South,Coastal,Harbor,Compensation,Incentives,expense,265000,190000,235000,170000,205000
+Retail,North,Metro,Main Office,Occupancy and equipment,Occupancy,expense,860000,850000,855000,848000,825000
+Retail,South,Coastal,Harbor,Occupancy and equipment,Occupancy,expense,498000,410000,480000,412000,398000
+Retail,North,Metro,Main Office,Other expense,Fraud and operational losses,expense,310000,180000,240000,195000,170000

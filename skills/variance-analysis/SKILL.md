@@ -1,621 +1,185 @@
 ---
 name: variance-analysis
-description: "FP&A-style period-over-period variance analysis and trending reports. Use for: (1) Month-over-month and year-over-year variance explanations, (2) Budget vs. actual analysis, (3) Identifying and explaining financial anomalies, (4) Key driver analysis and trending, (5) Executive flash reports, (6) Business unit performance summaries, (7) Rolling forecast variance tracking. Triggers: variance, variance analysis, budget vs actual, MoM, YoY, period over period, trending, flash report, FP&A, performance report, anomaly, driver analysis, actual vs forecast, management reporting."
+description: "Internal FP&A variance analysis and commentary for a regional bank, on an FTP-adjusted basis. Use for: (1) net interest income and NIM variances with rate/volume/mix/day-count attribution, (2) non-interest income and operating expense variances by GL rollup, (3) LOB or Region/Market/Branch performance reviews, (4) MoM, QoQ, YoY and CY YTD vs PY YTD comparisons, (5) actual vs budget or forecast, (6) funds transfer pricing and internal profitability questions, (7) judging results against industry averages by segment, (8) flash reports, bridges, trends and forecast accuracy. Triggers: variance, flux, budget vs actual, actual vs forecast, MoM, QoQ, YoY, YTD, rate volume, NII, NIM, FTP, funding credit, deposit spread, LOB profitability, branch P&L, efficiency ratio, NIE, NIR, fee income, flash report, management reporting."
 ---
 
-# Variance Analysis & Trending Reports
+# Bank FP&A Variance Analysis
 
-Create FP&A-style variance explanations, trending analyses, and management reports that explain financial performance, anomalies, and key business drivers.
+Explain why a bank's internal results moved, for finance and line-of-business leaders. The number is the start; the deliverable is what caused it, whether it lasts, and whether the result is good.
 
-## Report Types & Use Cases
+## Workflow
 
-| Report Type | Audience | Frequency | Focus |
-|-------------|----------|-----------|-------|
-| Executive Flash | C-Suite | Weekly/Monthly | High-level KPIs, critical variances |
-| Business Unit P&L | BU Leadership | Monthly | Detailed variance by line item |
-| Budget vs. Actual | Finance/Ops | Monthly | Plan adherence, forecast accuracy |
-| Rolling Forecast | FP&A/Leadership | Monthly | Forecast revisions, trend shifts |
-| Trend Analysis | Strategy/Board | Quarterly | Multi-period patterns, inflection points |
+1. **Set the scope.** Period, comparison, entity view, and basis (FTP-adjusted or GAAP/gross). If the user did not say, use FTP-adjusted for any entity below the consolidated bank, gross for the consolidated bank, and state the choice.
+2. **Check the data before explaining it.** Run the tie-outs below. An unreconciled difference is an exception to report, never a business driver.
+3. **Compute.** Use `scripts/variance_engine.py` rather than mental arithmetic. It needs only Python's standard library.
+4. **Screen for materiality**, then rank by dollar effect on pre-tax income.
+5. **Find the driver** in balances, rates, accounts, FTEs, transactions or journal detail. If the data does not show one, write "driver not identified" and name who or what would settle it.
+6. **Classify and judge** each material item: timing, one-time, run-rate or methodology; then the three-way verdict below.
+7. **Write it up** with a template from `references/report-templates.md`.
 
-## Variance Analysis Framework
+Read the reference for the part you are working on:
 
-### The 4-Part Variance Explanation
-```
-VARIANCE EXPLANATION STRUCTURE:
+| Need | Read |
+|---|---|
+| Rate/volume/mix, day count, NIM attribution, betas | `references/nii-rate-volume.md` |
+| FTP mechanics, funding center, allocations, RAROC, double counting | `references/ftp-profitability.md` |
+| Expense and fee rollups, their drivers, entity views | `references/gl-rollups-and-entities.md` |
+| Industry ranges by segment (**mock data**) | `references/industry-benchmarks.md` |
+| Report layouts and a worked example with commentary | `references/report-templates.md` |
 
-1. WHAT: State the variance clearly
-   "[Line item] was [$X] or [X%] [above/below] [comparison basis]"
+## Comparisons
 
-2. WHY: Root cause explanation
-   "This was primarily driven by [1-3 key drivers]"
+| Comparison | Question it answers | Watch for |
+|---|---|---|
+| MoM | What changed just now? | Day count (28 vs 31 days moves NII about 10%), accrual true-ups, payroll timing |
+| QoQ (linked quarter) | Is momentum changing? | Day count, Q1 payroll taxes, seasonal deposits and mortgage |
+| YoY (same month or quarter) | Is the business growing? | Reorganizations, mergers, rate regime |
+| CY YTD vs PY YTD | Is the year ahead of last year? | Same number of closed months on both sides, leap year, day-weighted average balances |
+| vs Budget | Did we deliver the commitment? | Stale rate-curve assumption, calendarization |
+| vs Forecast | Is our latest view reliable? | Which version; compare with the forecast locked before the period closed |
+| Trailing 5 or 13 periods | Is it a trend or a blip? | Restated history |
 
-3. SO WHAT: Business impact/implications
-   "This [does/does not] impact [margin/cash/forecast] because..."
+- Use at least two comparisons for a period review: one time-based, one plan-based. When they disagree, that is usually the story: up on last year but behind budget means the plan assumed more growth than arrived.
+- Restate the comparison period for organization, GL mapping and FTP methodology changes. If it cannot be restated, isolate the effect on its own line.
+- For a merger, separate the acquired balances and expense, purchase accounting accretion and merger charges. Show growth both as reported and on a combined basis.
+- Compare flows with flows and averages with averages. Do not explain average-balance NII with period-end balances.
 
-4. NOW WHAT: Actions or outlook
-   "Management is [action] / We expect [outlook for next period]"
-```
+## Sign convention
 
-### Variance Materiality Thresholds
-```
-STANDARD MATERIALITY MATRIX:
+Variance is always **F/(U), the effect on pre-tax income**. Higher revenue is favorable; higher expense or provision is unfavorable and goes in parentheses. For balances, rates and headcount, say up or down, because growth is not favorable in itself. Percentages use the absolute value of the comparison; show "n/m" when it is zero, changes sign or is trivially small. State margin and rate changes in bps.
 
-                        Dollar Threshold    Percentage Threshold
-Revenue line items:     >$100K             >5%
-Gross margin:           >$50K              >200 bps
-Operating expenses:     >$25K              >10%
-Net income:             >$50K              >10%
-Balance sheet:          >$250K             >15%
-Cash flow:              >$100K             >20%
+## Materiality
 
-RULE: Explain if EITHER threshold is breached
-      Prioritize items breaching BOTH thresholds
-```
+Use the bank's own thresholds when given. Otherwise:
 
-## Period-Over-Period Templates
+| Level | Dollar test | Percent test | Percent test applies only above |
+|---|---|---|---|
+| Consolidated bank, LOB | $250K | 5% | $50K |
+| Region, Market | $100K | 5% | $20K |
+| Branch, cost center | $25K | 10% | $5K |
+| Balance sheet (average) | $1.0MM | 2.5% | $0.5MM |
+| Margin, spread, yield | 10 bps | n/a | n/a |
 
-### Monthly P&L Variance Report
-```
-MONTHLY FINANCIAL PERFORMANCE SUMMARY
-Period: [Month Year]
-Business Unit: [Name]
-Prepared by: [Analyst] | Date: [MM/DD/YYYY]
+Explain an item that breaches **either** test, and lead with items that breach both. Scale the dollar tests to the period: these suit a month or quarter; raise them for YTD. Also explain, whatever the size, offsetting variances hidden inside a quiet total, a third consecutive miss in the same direction, and any change in provision, net charge-offs or nonperformers.
 
-═══════════════════════════════════════════════════════════════════════
-EXECUTIVE SUMMARY
-═══════════════════════════════════════════════════════════════════════
+## Net interest income
 
-[Month] Performance: [Favorable/Unfavorable] to plan by $[X]MM ([X]%)
+Always split the change; never stop at "higher rates and volume".
 
-Key Highlights:
-• [Positive highlight #1 - biggest favorable driver]
-• [Positive highlight #2]
-• [Challenge #1 - biggest unfavorable driver]
-
-Action Items:
-• [Specific action with owner and timeline]
-• [Specific action with owner and timeline]
-
-═══════════════════════════════════════════════════════════════════════
-P&L VARIANCE ANALYSIS
-═══════════════════════════════════════════════════════════════════════
-                                                    Variance to Plan
-($000s)              Actual    Budget    PY      $         %       PY %
-─────────────────────────────────────────────────────────────────────────
-Revenue
-  Product A          $X,XXX    $X,XXX   $X,XXX   ($XX)    (X.X%)   X.X%
-  Product B          $X,XXX    $X,XXX   $X,XXX    $XX      X.X%    X.X%
-  Services           $X,XXX    $X,XXX   $X,XXX   ($XX)    (X.X%)   X.X%
-─────────────────────────────────────────────────────────────────────────
-Total Revenue        $X,XXX    $X,XXX   $X,XXX   ($XX)    (X.X%)   X.X%
-
-Cost of Sales        $X,XXX    $X,XXX   $X,XXX   ($XX)    (X.X%)   X.X%
-─────────────────────────────────────────────────────────────────────────
-Gross Profit         $X,XXX    $X,XXX   $X,XXX   ($XX)    (X.X%)   X.X%
-  Gross Margin %      XX.X%     XX.X%    XX.X%   (X.X%)            X.X%
-
-Operating Expenses
-  Salaries & Benefits $X,XXX   $X,XXX   $X,XXX    $XX      X.X%    X.X%
-  Marketing           $X,XXX   $X,XXX   $X,XXX   ($XX)    (X.X%)   X.X%
-  Facilities          $X,XXX   $X,XXX   $X,XXX    $XX      X.X%    X.X%
-  Professional Fees   $X,XXX   $X,XXX   $X,XXX   ($XX)    (X.X%)   X.X%
-  Other OpEx          $X,XXX   $X,XXX   $X,XXX    $XX      X.X%    X.X%
-─────────────────────────────────────────────────────────────────────────
-Total OpEx           $X,XXX    $X,XXX   $X,XXX    $XX      X.X%    X.X%
-
-─────────────────────────────────────────────────────────────────────────
-Operating Income     $X,XXX    $X,XXX   $X,XXX   ($XX)    (X.X%)   X.X%
-  Operating Margin %  XX.X%     XX.X%    XX.X%   (X.X%)            X.X%
-═══════════════════════════════════════════════════════════════════════
+```bash
+python scripts/variance_engine.py nii data.csv --days-cur 91 --days-cmp 90          # FTP-adjusted
+python scripts/variance_engine.py nii data.csv --days-cur 91 --days-cmp 90 --gross  # GAAP view
 ```
 
-### Variance Bridge (Waterfall) Format
-```
-OPERATING INCOME VARIANCE BRIDGE
-Plan to Actual - [Month Year]
+Input is one row per entity and product: average balance, interest dollars and FTP dollars for both periods (layout in `assets/sample_nii.csv`). The effects sum exactly to the change:
 
-Plan Operating Income                              $X,XXX
+| Effect | Meaning |
+|---|---|
+| Days | Prior balances and margin earned over more or fewer days |
+| Volume | Change in average balance at the **prior margin**. On an FTP basis that is the spread, not the full yield |
+| Customer rate | Change in loan yield or deposit cost |
+| FTP rate | Change in the transfer charge or credit, which the business does not control |
+| Growth and mix | Volume split into growth at the average margin, and the shift between richer and thinner products |
 
-FAVORABLE VARIANCES:
-  + Lower headcount (3 open positions)              +$XX
-  + Marketing timing (campaign delayed)             +$XX
-  + Facilities savings (renegotiated lease)         +$XX
-                                          ─────────────────
-  Subtotal Favorable                               +$XXX
+By default the rate-times-volume cross term goes to rate. Use `--joint proportional` to match the usual 10-K table, or `--joint separate` to show it.
 
-UNFAVORABLE VARIANCES:
-  - Revenue shortfall (Product A demand)           ($XX)
-  - Higher COGS (raw material inflation)           ($XX)
-  - Professional fees (legal settlement)           ($XX)
-                                          ─────────────────
-  Subtotal Unfavorable                            ($XXX)
+Then explain what sits behind the effects:
 
-                                          ═════════════════
-Actual Operating Income                            $X,XXX
-                                          ═════════════════
-Net Variance to Plan                              ($XXX)
-```
+- **Volume:** originations, line utilization, payoffs, deposit flows, new or lost relationships.
+- **Loan yield:** index resets, new-money yield against the roll-off yield, loan fees, prepayment income, nonaccrual interest reversals.
+- **Deposit cost:** beta, exception pricing, CD repricing, shift out of noninterest-bearing.
+- **vs Budget or Forecast:** separate the rate curve that was assumed from the spread the business earned.
 
-### YTD Cumulative Variance
-```
-YEAR-TO-DATE PERFORMANCE SUMMARY
-As of [Month] [Year]
+## Funds transfer pricing and internal profitability
 
-                           ───── YTD ─────    ──── Full Year ────
-($MM)                     Actual   Budget     Budget    Forecast
-─────────────────────────────────────────────────────────────────────
-Revenue                   $XX.X    $XX.X      $XX.X      $XX.X
-  Variance                        ($X.X)                ($X.X)
-  Variance %                      (X.X%)                (X.X%)
+- Loans pay an FTP charge; deposits earn an FTP credit. Loan spread is yield less charge. Deposit spread is credit less cost.
+- Entity FTP-adjusted NII plus the funding center (Treasury) equals consolidated NII. Show that reconciliation whenever entity NII is presented.
+- FTP moves income between units; it does not create it. An entity gain that is only an FTP rate change is neither good nor bad performance by that entity.
+- Report controllable results first: spread NII, fees and direct expense. Show allocations, capital charges and credit cost below that line.
+- Label shared or shadow revenue credits, and eliminate them at consolidation.
+- Never infer the bank's FTP curve, tenors, liquidity premium or allocation rules. Ask, or state the assumption.
 
-Gross Profit              $XX.X    $XX.X      $XX.X      $XX.X
-  Margin %                 XX.X%    XX.X%      XX.X%      XX.X%
+## Non-interest income and operating expense
 
-Operating Income          $XX.X    $XX.X      $XX.X      $XX.X
-  Variance                        ($X.X)                ($X.X)
-  Variance %                      (X.X%)                (X.X%)
-
-YTD VARIANCE COMPOSITION:
-┌─────────────────────────────────────────────────────────────────┐
-│ Revenue variance              ($X.XMM)  ████████████░░░░  65%   │
-│ Gross margin impact           ($X.XMM)  ████████░░░░░░░░  25%   │
-│ OpEx variance                  $X.XMM   ███░░░░░░░░░░░░░  10%   │
-└─────────────────────────────────────────────────────────────────┘
+```bash
+python scripts/variance_engine.py lines gl.csv --by rollup,gl_line --vs budget,prior_quarter
+python scripts/variance_engine.py lines gl.csv --by region,market,branch --vs budget,prior_year --abs 25000 --pct 10
 ```
 
-## Detailed Variance Explanations
-
-### Revenue Variance Analysis
-```
-REVENUE VARIANCE DETAIL
-[Month Year] vs. Budget
-
-TOTAL REVENUE VARIANCE: ($XXX)K or (X.X%)
-
-VOLUME VS. PRICE DECOMPOSITION:
-┌──────────────────────────────────────────────────────────────────┐
-│                    Actual    Budget    Variance                  │
-│ Units Sold          X,XXX     X,XXX      (XXX)                   │
-│ Average Price      $XX.XX    $XX.XX     $X.XX                    │
-│                                                                  │
-│ Volume Impact:  (XXX units) × $XX.XX budget price = ($XX)K      │
-│ Price Impact:   X,XXX actual units × $X.XX = $XXK               │
-│ Mix Impact:     [calculation if multiple products]              │
-│                                         ─────────────            │
-│ Total Revenue Variance:                       ($XX)K            │
-└──────────────────────────────────────────────────────────────────┘
-
-VARIANCE BY DRIVER:
-
-1. PRODUCT A: ($XX)K unfavorable
-   WHAT: Revenue $XXK below plan on XX% lower volume
-   WHY:  Customer [X] delayed Q2 order to Q3; pipeline push-out
-         from extended procurement cycle
-   SO WHAT: Margin-neutral; revenue timing only, not loss
-   NOW WHAT: Order confirmed for [date]; expect catch-up in [month]
-
-2. PRODUCT B: $XXK favorable
-   WHAT: Revenue $XXK above plan on XX% higher volume
-   WHY:  Won competitive displacement at [Customer Y];
-         upsell success on existing accounts
-   SO WHAT: Higher margin product; GP% benefit of XX bps
-   NOW WHAT: Raising full-year forecast for Product B by $XXXK
-
-3. SERVICES: ($XX)K unfavorable
-   WHAT: Services revenue XX% below plan
-   WHY:  Two implementation projects delayed by customer
-         readiness; utilization at XX% vs. XX% plan
-   SO WHAT: Deferred revenue; resources redeployed to presales
-   NOW WHAT: Projects rescheduled for [Month]; backlog intact
-```
-
-### Cost Variance Analysis
-```
-COST OF SALES VARIANCE DETAIL
-[Month Year] vs. Budget
-
-TOTAL COGS VARIANCE: ($XX)K unfavorable or (X.X%)
-
-VARIANCE DECOMPOSITION:
-                                      Budget    Actual    Variance
-Direct Materials                      $XXX      $XXX       ($XX)
-Direct Labor                          $XXX      $XXX        $XX
-Manufacturing Overhead                $XXX      $XXX       ($XX)
-Freight & Logistics                   $XXX      $XXX       ($XX)
-─────────────────────────────────────────────────────────────────
-Total COGS                            $XXX      $XXX       ($XX)
-
-DETAILED EXPLANATIONS:
-
-1. DIRECT MATERIALS: ($XX)K unfavorable
-   WHAT: Material costs XX% above plan
-   WHY:
-   • Commodity inflation: Steel +12% YoY, Resin +8% YoY
-   • Supply chain expedite fees: $XXK for component shortages
-   • Unfavorable mix: Higher material-content SKUs sold
-   SO WHAT: Gross margin compressed XX bps vs. plan
-   NOW WHAT:
-   • Q3 price increase of X% announced to customers
-   • Procurement negotiating annual contracts with alt suppliers
-   • Expect margin recovery by Q4
-
-2. DIRECT LABOR: $XX K favorable
-   WHAT: Labor costs XX% below plan despite higher volume
-   WHY:
-   • Productivity improvement: Units/labor hour up X%
-   • Lower overtime due to improved scheduling
-   • Temp labor avoided through cross-training
-   SO WHAT: Partially offsets material headwinds
-   NOW WHAT: Documenting best practices for other facilities
-```
-
-### Operating Expense Variance
-```
-OPERATING EXPENSE VARIANCE DETAIL
-[Month Year] vs. Budget
-
-TOTAL OPEX VARIANCE: $XXK favorable or X.X%
-
-VARIANCE BY CATEGORY:
-
-HEADCOUNT & COMPENSATION: $XXK favorable
-┌─────────────────────────────────────────────────────────────────┐
-│ Budgeted headcount:        XXX FTEs                             │
-│ Actual headcount:          XXX FTEs                             │
-│ Open positions:            X FTEs                               │
-│                                                                 │
-│ Salary savings from open reqs:           $XXK                   │
-│ Lower bonus accrual (performance):       $XXK                   │
-│ Higher benefits costs (medical):        ($XX)K                  │
-│ ────────────────────────────────────────────────                │
-│ Net Headcount Variance:                  $XXK                   │
-└─────────────────────────────────────────────────────────────────┘
-Commentary: 3 open positions in Engineering (2) and Sales (1).
-Actively recruiting; expect fills by end of Q2. Salary savings
-partially offset by contractor backfill for critical projects.
-
-MARKETING & DEMAND GEN: ($XX)K unfavorable
-• Trade show (unbudgeted): ($XX)K - CEO decision to attend [Event]
-• Digital spend timing: $XXK - Campaign shifted to next month
-• Agency fees: ($XX)K - Creative refresh for rebrand
-Net: Largely timing; full-year expected on plan
-
-PROFESSIONAL SERVICES: ($XX)K unfavorable
-• Legal fees: ($XX)K - Contract dispute with [Vendor]
-  - One-time; settlement reached, no further exposure
-• Audit fees: On plan
-• Consulting: $XXK favorable - Project delayed to Q3
-
-FACILITIES & IT: $XXK favorable
-• Lease renegotiation savings: $XXK (annualized $XXK)
-• Cloud infrastructure: ($XX)K - Usage higher than plan
-• Deferred maintenance: $XXK - Timing shift to Q3
-```
-
-## Trending & Pattern Analysis
-
-### Multi-Period Trend Report
-```
-TRENDING ANALYSIS - KEY METRICS
-Rolling 12 Months
-
-                 ┌─── Prior Year ───┐  ┌──── Current Year ────┐
-                 Q1    Q2    Q3    Q4    Q1    Q2    Q3   Q4F
-═══════════════════════════════════════════════════════════════════
-Revenue ($MM)    12.1  13.4  12.8  15.2  13.5  14.8  14.2  16.8
-  QoQ Growth      --   10.7% (4.5%) 18.8%(11.2%) 9.6% (4.1%) 18.3%
-  YoY Growth      --    --    --    --   11.6% 10.4% 10.9% 10.5%
-
-Gross Margin %   42.1% 43.2% 41.8% 44.1% 41.5% 42.8% 42.2% 43.5%
-  vs PY          +1.2% +0.8% +0.5% +1.5% (0.6%)(0.4%) +0.4% (0.6%)
-
-OpEx ($MM)        4.2   4.5   4.3   4.8   4.6   4.9   4.7   5.2
-  % of Revenue   34.7% 33.6% 33.6% 31.6% 34.1% 33.1% 33.1% 31.0%
-
-Op Income ($MM)   0.9   1.3   1.0   1.9   1.0   1.4   1.3   2.1
-  Op Margin %     7.4%  9.7%  8.2% 12.5%  7.4%  9.5%  9.2% 12.5%
-═══════════════════════════════════════════════════════════════════
-
-TREND OBSERVATIONS:
-
-1. SEASONALITY PATTERN CONFIRMED
-   • Q4 consistently strongest (holiday demand)
-   • Q3 shows typical summer softness
-   • Pattern tracking to historical; no structural change
-
-2. MARGIN COMPRESSION TREND
-   • GM trending ~50bps below PY each quarter
-   • Root cause: Input cost inflation not fully passed through
-   • Price increase effective Q3 should stabilize trend
-
-3. OPERATING LEVERAGE IMPROVING
-   • OpEx as % of revenue declining despite growth
-   • Fixed cost base absorbing growth efficiently
-   • Expect continued leverage benefit at current trajectory
-```
-
-### Anomaly Detection Report
-```
-FINANCIAL ANOMALY REPORT
-[Month Year]
-
-ANOMALY DETECTION CRITERIA:
-• >2 standard deviations from 12-month average
-• >20% change from prior month (excluding known seasonality)
-• Directional change contrary to seasonal pattern
-• New high/low in trailing 24 months
-
-═══════════════════════════════════════════════════════════════════
-FLAGGED ANOMALIES
-═══════════════════════════════════════════════════════════════════
-
-🔴 HIGH PRIORITY
-
-1. BAD DEBT EXPENSE: $XXK vs. $XXK 12-mo avg (+XXX%)
-   Detection: 3.2 standard deviations above mean
-
-   INVESTIGATION FINDINGS:
-   • Single customer bankruptcy ([Customer Name])
-   • AR balance: $XXK written off
-   • No systemic collection issue identified
-   • Other AR aging improved MoM
-
-   RECOMMENDATION: One-time event; no reserve increase needed
-   RISK: Low - isolated incident, customer was <1% of revenue
-
-2. INVENTORY DAYS: XX days vs. XX day avg (+XX%)
-   Detection: Highest level in 24 months
-
-   INVESTIGATION FINDINGS:
-   • Planned safety stock build for Q4 demand
-   • $XXXK of slow-moving inventory identified
-   • One SKU obsolescence risk ($XXK)
-
-   RECOMMENDATION:
-   • Approve slow-mover markdown of $XXK
-   • Establish SKU-level monitoring dashboard
-   RISK: Medium - working capital tied up; obsolescence exposure
-
-═══════════════════════════════════════════════════════════════════
-
-🟡 MODERATE PRIORITY
-
-3. TRAVEL & ENTERTAINMENT: $XXK vs. $XXK avg (+XX%)
-   Detection: 2.1 standard deviations above mean
-
-   INVESTIGATION FINDINGS:
-   • Sales kickoff event in [Month] ($XXK)
-   • Executive travel to [Event/Location] ($XXK)
-   • Both pre-approved and known timing items
-
-   RECOMMENDATION: No action - expected and budgeted
-   RISK: None - timing variance only
-
-═══════════════════════════════════════════════════════════════════
-
-🟢 INFORMATIONAL
-
-4. DAYS SALES OUTSTANDING: XX days vs. XX day avg (-XX%)
-   Detection: New 24-month low (favorable)
-
-   INVESTIGATION: Collections improvement initiative working
-   RECOMMENDATION: Document process for other business units
-```
-
-### Key Driver Dashboard
-```
-KEY BUSINESS DRIVERS - MONTHLY DASHBOARD
-[Month Year]
-
-═══════════════════════════════════════════════════════════════════
-                                                  vs.     vs.
-METRIC                    Actual   Budget   PY   Budget   PY    Trend
-═══════════════════════════════════════════════════════════════════
-
-VOLUME DRIVERS
-───────────────────────────────────────────────────────────────────
-Units Shipped              X,XXX    X,XXX  X,XXX  (X.X%)  X.X%   ↗
-Orders Received            X,XXX    X,XXX  X,XXX   X.X%   X.X%   ↗
-Backlog ($MM)              $X.X     $X.X   $X.X    X.X%   X.X%   →
-Book-to-Bill Ratio         X.XX     X.XX   X.XX                  ↗
-
-PRICING DRIVERS
-───────────────────────────────────────────────────────────────────
-Avg Selling Price         $X,XXX   $X,XXX $X,XXX  X.X%   X.X%   ↗
-Discount Rate               X.X%     X.X%   X.X%  +Xbps  +Xbps  ↘
-Price Realization           X.X%     X.X%   X.X%                 →
-
-COST DRIVERS
-───────────────────────────────────────────────────────────────────
-Material Cost/Unit        $X,XXX   $X,XXX $X,XXX  X.X%   X.X%   ↗
-Labor Cost/Unit             $XXX     $XXX   $XXX (X.X%) (X.X%)  ↘
-Overhead Absorption          XX%      XX%    XX%                 →
-
-PRODUCTIVITY DRIVERS
-───────────────────────────────────────────────────────────────────
-Revenue/FTE ($K)            $XXX     $XXX   $XXX  X.X%   X.X%   ↗
-Units/Labor Hour            X.XX     X.XX   X.XX  X.X%   X.X%   ↗
-Capacity Utilization         XX%      XX%    XX%                 →
-
-CUSTOMER DRIVERS
-───────────────────────────────────────────────────────────────────
-Active Customers           X,XXX    X,XXX  X,XXX  X.X%   X.X%   ↗
-New Customers                 XX       XX     XX    X%     X%   ↗
-Customer Retention           XX%      XX%    XX%                 →
-Avg Revenue/Customer        $XXX     $XXX   $XXX  X.X%   X.X%   →
-
-═══════════════════════════════════════════════════════════════════
-TREND KEY: ↗ Improving  → Stable  ↘ Declining
-═══════════════════════════════════════════════════════════════════
-
-DRIVER INSIGHTS:
-
-1. VOLUME: Orders up XX% YoY signals continued demand strength.
-   Backlog coverage at X.X months supports Q3-Q4 revenue visibility.
-
-2. PRICING: ASP growth of X.X% YoY reflects successful price increase.
-   Discount rate creeping up - monitor competitive dynamics.
-
-3. PRODUCTIVITY: Revenue/FTE at all-time high. Headcount additions
-   in Q3 will temporarily dilute metric before ramping.
-```
-
-## Executive Flash Report
-
-### Weekly Flash Format
-```
-═══════════════════════════════════════════════════════════════════
-              WEEKLY EXECUTIVE FLASH
-              Week Ending [Date]
-═══════════════════════════════════════════════════════════════════
-
-MTD PERFORMANCE SNAPSHOT
-                         Actual    MTD Plan   Variance    Status
-Revenue                  $X.XMM    $X.XMM     ($X.XK)      🟡
-Bookings                 $X.XMM    $X.XMM      $X.XK       🟢
-Cash Collections         $X.XMM    $X.XMM      $X.XK       🟢
-Cash Balance             $X.XMM    $X.XMM     ($X.XK)      🟡
-
-STATUS KEY: 🟢 On/Above Plan  🟡 Within 5%  🔴 >5% Below
-
-───────────────────────────────────────────────────────────────────
-TOP 3 THINGS TO KNOW THIS WEEK
-───────────────────────────────────────────────────────────────────
-
-1. [HEADLINE]: [One sentence summary]
-   Impact: [$$$ or KPI impact]
-   Action: [What's being done]
-
-2. [HEADLINE]: [One sentence summary]
-   Impact: [$$$ or KPI impact]
-   Action: [What's being done]
-
-3. [HEADLINE]: [One sentence summary]
-   Impact: [$$$ or KPI impact]
-   Action: [What's being done]
-
-───────────────────────────────────────────────────────────────────
-FORECAST RISK/OPPORTUNITY
-───────────────────────────────────────────────────────────────────
-
-RISKS (probability-weighted):
-• [Risk #1]: ($XXK) - [Brief explanation]
-• [Risk #2]: ($XXK) - [Brief explanation]
-
-OPPORTUNITIES:
-• [Opp #1]: $XXK - [Brief explanation]
-• [Opp #2]: $XXK - [Brief explanation]
-
-NET RISK/OPP: ($XXK)
-
-───────────────────────────────────────────────────────────────────
-KEY DECISIONS NEEDED
-───────────────────────────────────────────────────────────────────
-
-□ [Decision needed] - Owner: [Name] - Due: [Date]
-□ [Decision needed] - Owner: [Name] - Due: [Date]
-
-═══════════════════════════════════════════════════════════════════
-```
-
-## Forecast Variance Tracking
-
-### Forecast Accuracy Report
-```
-FORECAST ACCURACY ANALYSIS
-[Month Year] Actuals vs. Prior Forecasts
-
-═══════════════════════════════════════════════════════════════════
-                        ──── Forecasts ────           Actual vs.
-METRIC        Actual    F-3mo   F-2mo   F-1mo   Budget   F-1mo
-═══════════════════════════════════════════════════════════════════
-Revenue       $X.XMM    $X.XMM  $X.XMM  $X.XMM  $X.XMM   (X.X%)
-Gross Profit  $X.XMM    $X.XMM  $X.XMM  $X.XMM  $X.XMM   (X.X%)
-OpEx          $X.XMM    $X.XMM  $X.XMM  $X.XMM  $X.XMM    X.X%
-Op Income     $X.XMM    $X.XMM  $X.XMM  $X.XMM  $X.XMM   (X.X%)
-═══════════════════════════════════════════════════════════════════
-
-FORECAST ACCURACY METRICS (Rolling 12-Month):
-                         Revenue    Gross Profit   Op Income
-Mean Absolute % Error     X.X%        X.X%          X.X%
-Bias (Over/Under)        +X.X%       -X.X%         +X.X%
-% Within 5% of Actual      XX%         XX%           XX%
-
-ACCURACY TREND:
-• Revenue forecasting: [Improving/Stable/Declining] - MAPE down X% YoY
-• Expense forecasting: [Improving/Stable/Declining]
-• Key improvement: [specific process or assumption that improved]
-• Key gap: [specific area with persistent forecast error]
-
-FORECAST REVISION SUMMARY:
-                      Prior       Current
-                     Forecast    Forecast    Change     Driver
-Full Year Revenue    $XX.XMM     $XX.XMM    ($X.XMM)   [Reason]
-Full Year Op Inc     $XX.XMM     $XX.XMM    ($X.XMM)   [Reason]
-```
-
-## Writing Style Guide
-
-### Variance Commentary Principles
-```
-DO:
-✓ Lead with the number: "$50K unfavorable" not "unfavorable by $50K"
-✓ Be specific: "Customer X delayed order" not "timing issues"
-✓ Quantify root causes: "3 open headcount = $45K savings"
-✓ State actions: "Price increase effective March 1"
-✓ Distinguish one-time vs. recurring
-✓ Note if in forecast or incremental risk
-
-DON'T:
-✗ Use vague language: "various factors", "multiple drivers"
-✗ Hide bad news: Lead with material unfavorable items
-✗ Explain immaterial variances in detail
-✗ Use jargon without definition
-✗ Provide commentary without action/outlook
-✗ Blame without accountability or solution
-```
-
-### Tone & Structure
-```
-EXECUTIVE AUDIENCE:
-• Pyramid structure: Conclusion first, then support
-• 3-5 bullet max per section
-• Numbers in tables, insights in narrative
-• Red/yellow/green status indicators
-• Decision-oriented: "We need X" not just "X happened"
-
-OPERATIONAL AUDIENCE:
-• More detail acceptable
-• Show calculations and decomposition
-• Include trend data
-• Provide drill-down capability
-• Process improvement orientation
-```
-
-## Output Integration
-
-Use the `xlsx` skill to create:
-- Variance waterfall data tables
-- Multi-period trend matrices
-- Driver decomposition calculations
-- Automated threshold flagging
-
-Use the `pptx` skill to create:
-- Executive flash presentations
-- Variance bridge visuals
-- Trend charts and dashboards
-- Board reporting packages
-
-Use the `docx` skill to create:
-- Detailed narrative reports
-- Monthly management letters
-- Quarterly business reviews
-- Audit-ready documentation
-
-Use the `financial-forecasting` skill for:
-- Rolling forecast updates
-- Assumption revisions
-- Scenario re-runs based on variance insights
+Any columns can be grouped, and any number columns can be compared (layout in `assets/sample_lines.csv`; enter expense and provision as positive amounts).
+
+1. Start with the GL rollup, then drill to the line that carries the variance.
+2. Cut the same variance by entity, to show where it sits. Choose **one** hierarchy, LOB or Region > Market > Branch. They are two views of the same dollars; never add them.
+3. Turn the line into its driver: FTEs times average cost, accounts times fee per account, transactions times rate, locks times margin.
+4. Test for broad or concentrated: "11 of 14 branches were over" and "one branch explains 90%" call for different actions.
+5. Separate direct expense from allocations. An allocation variance belongs to the unit that spent the money.
+
+## Is the result good?
+
+Judge each headline metric on three tests, and show all three:
+
+1. **Against the prior period**, excluding day count and one-time items: is it improving?
+2. **Against budget or forecast:** did it deliver what was promised?
+3. **Against the industry range for that segment:** is the level competitive?
+
+| vs Plan / prior | vs Industry | Read |
+|---|---|---|
+| Better | Better than median | Strong. Ask whether it lasts and whether risk was added to get it |
+| Better | Worse than median | Improving from a weak base, or the plan was soft |
+| Worse | Better than median | Slipping from a strong level, or the plan was a stretch |
+| Worse | Worse than median | Underperforming. Lead with it and name the corrective action |
+
+If plan and prior period disagree, say so rather than choosing one. Always check direction (a lower efficiency ratio is better), and check quality: a high loan spread with rising charge-offs is not outperformance, and low expense from unfilled producer roles is often lost revenue.
+
+**The benchmark file currently holds mock figures.** Until they are replaced:
+
+- Tag every figure and every read that uses them "Illustrative benchmark".
+- Keep the overall conclusion on the first two tests.
+- Do not put the figures in a board, regulatory or external document.
+
+When the user supplies real peer data, use that instead. The `bank-peer-comparison` skill pulls bank-level peers from FDIC data.
+
+## Tie-outs
+
+Run these first, and list any failure at the top of the report:
+
+- Entities sum to the consolidated total, including eliminations and corporate/other.
+- FTP charges less credits equal the funding center's offset.
+- LOB total equals geography total for the same line.
+- Rate/volume effects sum to the NII change (the script stops if they do not).
+- Average balances, interest and FTP cover the same accounts and days.
+- YTD equals the sum of closed months.
+- The budget or forecast version is named and dated.
+
+## Commentary
+
+Each material item gets four parts, in two to four sentences:
+
+1. **What:** the line, dollar and percent F/(U), and the comparison.
+2. **Why:** one to three quantified drivers that add up to most of the variance.
+3. **So what:** timing, one-time, run-rate or methodology, and the effect on the full-year outlook.
+4. **Now what:** action, owner and date, or what to expect next period.
+
+> Weak: "NII was unfavorable due to lower rates and deposit mix."
+>
+> Strong: "Commercial NII of $18.8MM fell $115K (0.6%) from Q1, or $325K before the extra day. Noninterest-bearing DDA averaged $40MM lower, costing $361K at the transfer credit; C&I yields fell 13 bps, costing $402K, of which a lower FTP charge returned $247K."
+
+### Writing style
+
+- Lead with the conclusion and the number. Put unfavorable items where they cannot be missed.
+- Name the cause. "Timing", "various" and "mix" are not causes without the detail.
+- Quantify drivers, and show any unexplained remainder.
+- Separate fact, inference and management's explanation. Never invent a driver, customer name or action.
+- Do not annualize a one-time item. Do not call something timing without saying when it reverses.
+- Executives get three to five points and the decision needed. Line-of-business managers get the drill-down and what they control.
+
+## Related skills
+
+- `databricks-bank-statement-auditor`: when the package itself needs footing and tie-out first.
+- `databricks-bank-financial-analysis`: when the source is PDF packages and the Finance ERP Genie Space.
+- `bank-fpa-forecaster`: to roll a variance into a new forecast.
+- `bank-peer-comparison`: for sourced peer data.
+- `xlsx`, `pptx`, `docx`: for the finished file, when available.
 
 ## Application Embedding (Regional Forecasting Module)
 
