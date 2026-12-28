@@ -27,7 +27,7 @@ PART 1. BALANCE SHEET HIGHLIGHTS
        Commitments:  beginning | new | expired or paid off | ending
        Rates:        new yield, FTP, spread | runoff yield, FTP, spread | gap in bps
   DEPOSITS     The same three steps. Show noninterest-bearing separately.
-  CARRY FORWARD   The two or three highlights that drive NII
+  EFFECT ON NII   The two or three highlights that explain the NII change
 
 PART 2. INCOME STATEMENT
                           Actual  Prior  F/(U)   %   Budget  F/(U)   %   PY  F/(U)  %
@@ -126,7 +126,7 @@ python scripts/variance_engine.py lines assets/sample_lines.csv --by lob,rollup,
 python scripts/variance_engine.py headcount assets/sample_headcount.csv
 ```
 
-**Headline.** PPNR was $25.6MM, down $397K (1.5%) from Q1, as lower swap income and higher expense outran a gain in the funding center. A $750K increase in provision took the pre-tax decline to $1.1MM.
+**Headline.** PPNR was $25.6MM, down $397K (1.5%) from Q1. Lower swap income and higher expense exceeded a $301K gain in the funding center. Provision rose $750K, so pre-tax contribution fell $1.1MM.
 
 ### Part 1. Balance sheet highlights
 
@@ -152,7 +152,7 @@ python scripts/variance_engine.py headcount assets/sample_headcount.csv
 | Residential mortgage | 26 | 0 | (16) | 0 | 10 | 1.95% | 1.30% | +65 bps |
 | Home equity and consumer | 17 | 4 | (13) | 0 | 8 | 3.35% | 3.50% | -15 bps |
 
-C&I production covered runoff 1.7 times, and new commitments of $165MM exceeded the $95MM that left. New C&I loans came on 8 bps thinner than those that paid off. CRE is the reverse: new loans earn 16 bps more, but production replaced only 0.4 times the runoff.
+C&I production was 1.7 times runoff, and new commitments of $165MM exceeded the $95MM that expired or paid off. The spread on new C&I loans was 8 bps lower than on the loans that paid off. The spread on new CRE loans was 16 bps higher than on the CRE loans that paid off, but CRE production was only 0.4 times runoff.
 
 #### Deposits
 
@@ -178,9 +178,9 @@ C&I production covered runoff 1.7 times, and new commitments of $165MM exceeded 
 | Savings and money market | 36 | (38) | (28) | (30) | 1.22% | 1.85% | -63 bps |
 | CDs | 118 | 0 | (62) | 56 | 0.30% | 0.30% | 0 bps |
 
-Most of the Commercial DDA decline, $38MM of $41MM, came from accounts that stayed open. Commercial interest-bearing accounts took in $28MM from existing customers in the same quarter, which is consistent with balances moving into paid accounts; confirm at the customer level. New savings money costs 2.40% against 1.85% on what left.
+Most of the Commercial DDA decline, $38MM of $41MM, came from accounts that stayed open. Commercial interest-bearing accounts took in $28MM from existing customers in the same quarter, which is consistent with balances moving into paid accounts; confirm at the customer level. New savings balances cost 2.40%, against 1.85% for the balances that left.
 
-**Carried into NII:** the DDA outflow, C&I growth at lower yields, and lower FTP credits on deposits.
+**Effect on NII:** the main causes were the DDA outflow, C&I growth at lower yields, and lower FTP credits on deposits.
 
 ### Part 2. Income statement
 
@@ -209,15 +209,15 @@ Expense is the largest piece of the decline. Swap income is the largest single l
 | Commercial | 18,890 | 210 | 282 | (257) | (407) | 57 | 18,775 |
 | Retail | 12,525 | 139 | 234 | (176) | 200 | (281) | 12,642 |
 
-**Commercial, $115K unfavorable, or $325K before the extra day.** The DDA outflow cost $361K, because those balances carry a 3.62% spread. C&I growth added $369K, but the 13 bp yield decline cost $402K, of which the lower FTP charge returned $247K. DDA ended the quarter at $500MM, below its $520MM average, so the drag continues into Q3.
+**Commercial, $115K unfavorable, or $325K before the extra day.** The DDA outflow cost $361K, because those balances earned a 3.62% spread. C&I growth added $369K, but the 13 bp yield decline cost $402K. A lower FTP charge offset $247K of that cost. DDA ended the quarter at $500MM, below its $520MM average, so average DDA will fall again in Q3 unless balances recover.
 
-**Retail, $117K favorable.** Lower savings and CD costs added $185K, but lower FTP credits on deposits took back $282K. CD growth added only $52K, because CDs earn a 0.33% spread.
+**Retail, $117K favorable.** Lower savings and CD costs added $185K, but lower FTP credits on deposits reduced NII by $282K. CD growth added only $52K, because CDs earn a 0.33% spread.
 
 **Funding center, $301K favorable.** Net FTP paid to the business units fell. This is not business-line performance.
 
 #### Non-interest revenue
 
-**Commercial, $555K unfavorable to Q1 and $370K to budget.** Swap income was $630K below Q1 and $440K below budget. The line is lumpy; compare trailing four quarters and the pipeline before calling it timing. Treasury management fees rose $75K and beat budget by $70K.
+**Commercial, $555K unfavorable to Q1 and $370K to budget.** Swap income was $630K below Q1 and $440K below budget. Swap income varies widely from quarter to quarter; compare trailing four quarters and the pipeline before calling it timing. Treasury management fees rose $75K and beat budget by $70K.
 
 **Retail, $393K favorable to Q1 and $120K to budget.** Mortgage banking rose $250K and beat budget by $160K, and card income rose $120K. Service charges missed budget by $80K (4.6%).
 
@@ -240,7 +240,7 @@ Expense rose $538K (4.3%) from Q1 and was $193K over budget.
 > | Retail support | 203 | 9 | (8) | 204 | 2 | +1 |
 > | **Total** | **433** | **17** | **(16)** | **434** | **11** | **-7** |
 >
-> - **The salary saving is vacancies, not cost control.** Fewer FTEs saved $276K against budget, while higher pay per FTE cost $86K.
+> - **Vacancies saved $276K against budget.** Higher pay per FTE cost $86K, for a net saving of $190K.
 > - **All of the net shortfall is in producers.** Average producer FTE was 8 below budget; support was 1 above.
 > - **Retail lost three producers and hired one.** Five roles are open. Ask how much deposit and mortgage production the plan assumed from them.
 > - **Commercial added two net producers.** Look for the effect in C&I commitments over their ramp period.
@@ -265,4 +265,4 @@ Provision was also $650K over budget. Driver not identified in the GL extract. C
 | Commercial NIB share of deposits | 38% | Down from 41% | 36% | Slipping, still better than median |
 | Retail deposit spread, all deposits | 1.75% | Down 6 bps | 1.90% | Worse on both; mostly the FTP credit |
 
-Overall, on prior period and budget alone: Commercial is behind and needs answers on provision and DDA. Retail is slightly ahead of Q1. The benchmark column uses mock figures and does not drive this conclusion. The sample has no NII budget, so NII is judged on the prior quarter only.
+Overall, on prior period and budget alone: Commercial is behind; ask what caused the provision increase and the DDA outflow. Retail is slightly ahead of Q1. The benchmark column uses mock figures and was not used for this conclusion. The sample has no NII budget, so NII is judged on the prior quarter only.

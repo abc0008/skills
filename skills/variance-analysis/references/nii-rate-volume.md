@@ -22,7 +22,7 @@ For each entity and product, in both periods: average daily balance, interest do
 | Customer rate | B1 x (change in yield, or minus change in cost) x a1 |
 | FTP rate | B1 x (minus change in charge, or change in credit) x a1 |
 
-These sum to the change in NII. The rate-times-volume cross term sits in the rate effects because they use B1. The alternatives are `--joint proportional`, which spreads it by the absolute size of each effect, and `--joint separate`. Pick one and keep it across periods.
+These sum to the change in NII. The rate-times-volume cross term is included in the rate effects because they use B1. The alternatives are `--joint proportional`, which spreads it by the absolute size of each effect, and `--joint separate`. Pick one and keep it across periods.
 
 **Growth and mix.** Within assets, and separately within liabilities:
 
@@ -68,11 +68,11 @@ Over a rate cycle:
 
 - **Deposit beta** = change in deposit cost / change in the policy rate, measured from a named start date. Show interest-bearing and total deposit beta.
 - **Loan beta** uses the same calculation on yields.
-- **Fixed-rate repricing:** compare new-production yield with roll-off yield. That gap times the volume rolling over is next period's tailwind or headwind.
+- **Fixed-rate repricing:** compare new-production yield with roll-off yield. Multiply that gap by the volume rolling over to estimate the effect on future NII.
 
 ## Questions to ask of the result
 
 1. Is the volume effect from new production, higher utilization or slower payoffs?
 2. Did the average move, or only the period-end balance? The difference is next period's NII.
 3. Did deposit growth come from rate-paid money, and at what marginal cost including repriced existing balances?
-4. Does a yield gain reflect wider spreads or weaker credit?
+4. Did wider spreads or weaker credit cause the yield gain?

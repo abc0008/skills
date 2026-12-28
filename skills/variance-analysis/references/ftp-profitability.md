@@ -9,7 +9,7 @@ Treasury runs a funding center. It credits units that bring in funds and charges
 | Loan at 6.75%, FTP charge 4.30% | 2.45% loan spread | receives 4.30% |
 | Deposit at 1.90%, FTP credit 3.70% | 1.80% deposit spread | pays 3.70% |
 
-Interest-rate risk therefore sits in Treasury, and business units are measured on spreads they can influence.
+Treasury therefore manages interest-rate risk, and business units are measured on spreads they can influence.
 
 `Sum of entity FTP-adjusted NII + funding center = consolidated NII`
 
