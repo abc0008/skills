@@ -16,6 +16,7 @@ Explain why a bank's internal results moved, for finance and line-of-business le
 5. **Find the driver** in balances, rates, accounts, FTEs, transactions or journal detail. If the data does not show one, write "driver not identified" and name who or what would settle it.
 6. **Classify and judge** each material item: timing, one-time, run-rate or methodology; then the three-way verdict below.
 7. **Write it up** in the narrative order below, with a template from `references/report-templates.md`.
+8. **Edit the wording** against "Plain wording" below before returning anything, including headlines, table notes and chart labels.
 
 Read the reference for the part you are working on:
 
@@ -58,14 +59,14 @@ Close with credit cost and the walk from PPNR to pre-tax income, then the verdic
 | Comparison | Question it answers | Watch for |
 |---|---|---|
 | MoM | What changed just now? | Day count (28 vs 31 days moves NII about 10%), accrual true-ups, payroll timing |
-| QoQ (linked quarter) | Is momentum changing? | Day count, Q1 payroll taxes, seasonal deposits and mortgage |
+| QoQ (linked quarter) | Is the rate of change rising or slowing? | Day count, Q1 payroll taxes, seasonal deposits and mortgage |
 | YoY (same month or quarter) | Is the business growing? | Reorganizations, mergers, rate regime |
 | CY YTD vs PY YTD | Is the year ahead of last year? | Same number of closed months on both sides, leap year, day-weighted average balances |
 | vs Budget | Did we deliver the commitment? | Stale rate-curve assumption, calendarization |
 | vs Forecast | Is our latest view reliable? | Which version; compare with the forecast locked before the period closed |
 | Trailing 5 or 13 periods | Is it a trend or a blip? | Restated history |
 
-- Use at least two comparisons for a period review: one time-based, one plan-based. When they disagree, that is usually the story: up on last year but behind budget means the plan assumed more growth than arrived.
+- Use at least two comparisons for a period review: one time-based, one plan-based. When they disagree, explain why: up on last year but behind budget means the plan assumed more growth than the bank achieved.
 - Restate the comparison period for organization, GL mapping and FTP methodology changes. If it cannot be restated, isolate the effect on its own line.
 - For a merger, separate the acquired balances and expense, purchase accounting accretion and merger charges. Show growth both as reported and on a combined basis.
 - Compare flows with flows and averages with averages. Do not explain average-balance NII with period-end balances.
@@ -86,7 +87,7 @@ Use the bank's own thresholds when given. Otherwise:
 | Balance sheet (average) | $1.0MM | 2.5% | $0.5MM |
 | Margin, spread, yield | 10 bps | n/a | n/a |
 
-Explain an item that breaches **either** test, and lead with items that breach both. Scale the dollar tests to the period: these suit a month or quarter; raise them for YTD. Also explain, whatever the size, offsetting variances hidden inside a quiet total, a third consecutive miss in the same direction, and any change in provision, net charge-offs or nonperformers.
+Explain an item that breaches **either** test, and lead with items that breach both. Scale the dollar tests to the period: these suit a month or quarter; raise them for YTD. Also explain, whatever the size, large offsetting variances inside a small total, a third consecutive miss in the same direction, and any change in provision, net charge-offs or nonperformers.
 
 ## Balance sheet highlights
 
@@ -128,7 +129,7 @@ Input is one row per entity and product: average balance, interest dollars and F
 
 By default the rate-times-volume cross term goes to rate. Use `--joint proportional` to match the usual 10-K table, or `--joint separate` to show it.
 
-Then explain what sits behind the effects:
+Then explain what caused the effects:
 
 - **Volume:** originations, line utilization, payoffs, deposit flows, new or lost relationships.
 - **Loan yield:** index resets, new-money yield against the roll-off yield, loan fees, prepayment income, nonaccrual interest reversals.
@@ -153,8 +154,8 @@ python scripts/variance_engine.py lines gl.csv --by region,market,branch --vs bu
 
 Any columns can be grouped, and any number columns can be compared (layout in `assets/sample_lines.csv`; enter expense and provision as positive amounts).
 
-1. Start with the GL rollup, then drill to the line that carries the variance.
-2. Cut the same variance by entity, to show where it sits. Choose **one** hierarchy, LOB or Region > Market > Branch. They are two views of the same dollars; never add them.
+1. Start with the GL rollup, then drill to the line with the largest variance.
+2. Cut the same variance by entity, to show which units caused it. Choose **one** hierarchy, LOB or Region > Market > Branch. They are two views of the same dollars; never add them.
 3. Turn the line into its driver: FTEs times average cost, accounts times fee per account, transactions times rate, locks times margin.
 4. Test for broad or concentrated: "11 of 14 branches were over" and "one branch explains 90%" call for different actions.
 5. Separate direct expense from allocations. An allocation variance belongs to the unit that spent the money.
@@ -165,7 +166,7 @@ Any columns can be grouped, and any number columns can be compared (layout in `a
 python scripts/variance_engine.py headcount headcount.csv
 ```
 
-Always include this callout after expense, even when compensation is on budget, because vacancies can hide a pay-rate overrun. Cover:
+Always include this callout after expense, even when compensation is on budget, because savings from vacancies can offset a pay-rate overrun. Cover:
 
 - **FTE rollforward:** beginning, hires, departures, transfers, ending; and average against budget
 - **Salary variance** split into FTE and pay rate
@@ -192,7 +193,7 @@ Judge each headline metric on three tests, and show all three:
 
 If plan and prior period disagree, say so rather than choosing one. Always check direction (a lower efficiency ratio is better), and check quality: a high loan spread with rising charge-offs is not outperformance, and low expense from unfilled producer roles is often lost revenue.
 
-**The benchmark file currently holds mock figures.** Until they are replaced:
+**The figures in the benchmark file are mock data.** Until they are replaced:
 
 - Tag every figure and every read that uses them "Illustrative benchmark".
 - Keep the overall conclusion on the first two tests.
@@ -226,7 +227,7 @@ Each material item gets four parts, in two to four sentences:
 
 > Weak: "NII was unfavorable due to lower rates and deposit mix."
 >
-> Strong: "Commercial NII of $18.8MM fell $115K (0.6%) from Q1, or $325K before the extra day. The DDA outflow described above cost $361K at the transfer credit; C&I yields fell 13 bps, costing $402K, of which a lower FTP charge returned $247K."
+> Strong: "Commercial NII of $18.8MM fell $115K (0.6%) from Q1, or $325K before the extra day. The DDA outflow described above cost $361K at the transfer credit; C&I yields fell 13 bps, costing $402K, and a lower FTP charge offset $247K of that cost."
 
 ### Writing style
 
@@ -236,6 +237,81 @@ Each material item gets four parts, in two to four sentences:
 - Separate fact, inference and management's explanation. Never invent a driver, customer name or action.
 - Do not annualize a one-time item. Do not call something timing without saying when it reverses.
 - Executives get three to five points and the decision needed. Line-of-business managers get the drill-down and what they control.
+
+### Plain wording
+
+Write the way a bank controller talks to a CFO. These rules apply to every output of this skill. They override any wording in the reference files, including the worked example. The figures in the examples below are illustrative.
+
+**Two tests for every sentence.**
+
+1. **Can the subject literally do the verb?** Balances rise, loans reprice, customers withdraw and branches close. A balance cannot carry, own, trust or remember anything.
+2. **Does the sentence make sense alone?** A reader who sees only this sentence should know what every "it", "both", "that", "one" and "its" refers to.
+
+A sentence that passes both tests is fine, even if it is short or starts with "Each" or "No". Do not rewrite it.
+
+**Verbs.** Say what changed: rose, fell, grew, declined, was, had, earned, cost, added, reduced, offset, exceeded, missed.
+
+| Do not write | Write |
+|---|---|
+| C&I carries the quarter | C&I added $369K, the largest increase |
+| DDA carries a 3.62% spread | DDA earns a 3.62% spread |
+| Margin holds at 3.41%; deposits held up | Margin was 3.41%, unchanged from Q1; deposits were flat at $3.3B |
+| Expense holds the line | Expense was $12.4MM, $40K under budget |
+| The variance sits in Retail; the miss lives in fees | Retail accounts for $310K of the $400K variance |
+| Fees do the heavy lifting | Fees added $393K |
+| A lower FTP charge returned, gave back or clawed back $247K | A lower FTP charge offset $247K |
+| Expense ate into, weighed on or dragged down PPNR | Higher expense reduced PPNR by $538K |
+| Growth masks or hides a weaker mix | Total deposits grew $41MM, but DDA fell $41MM |
+| The pipeline earns its place in the outlook | The outlook includes $2.1MM of pipeline fees expected to close in Q3 |
+| No fee gain survives the provision | The $750K provision increase exceeded the $393K fee gain |
+| Every new loan pays for that | New C&I loans earn 8 bps less than the loans that paid off |
+| Deposit pricing sets the shape of NII | Lower deposit costs added $185K to NII; lower FTP credits reduced it by $282K |
+| The numbers tell a story; the data speaks to | State the finding |
+
+The same rule covers anchors, absorbs, answers, belongs to, covers, drives home, gives way, leans on, lands at, owns, remembers, serves, signals, points to, trusts, underscores, highlights, reflects, showcases, outruns, powers, fuels and cushions, when the subject is a number, line, unit or report.
+
+**Fix the sentence, not only the verb.** Swapping "carries" for "anchors" is not a fix. Ask what happened, who or what caused it, and how much it was. Write that, even if the sentence gets longer.
+
+**Exceptions.**
+
+- Accounting and banking terms: carrying value, loss carryforward, held to maturity, held for sale, held for investment, holding company, loans that reprice, deposits that earn a credit, loans that pay a charge.
+- People and companies can hold, own, keep and carry: "the customer holds $12MM in CDs".
+- Plain statements of no change or duration: "stayed at 3.41%", "the project takes two quarters".
+- Direct quotes, account names and source labels.
+
+**Five shapes to check.** These are common in Claude's writing. Rewrite one only when it fails a test above.
+
+| Shape | Do not write | Write |
+|---|---|---|
+| "X keeps its Y" | Commercial keeps its margin | Commercial margin was 2.42%, unchanged from Q1 |
+| "Each X verbs its Y", "Every X verbs a Y" | Each region owns its miss | All four regions were under budget, by $40K to $210K |
+| "No X verbs Y" | No branch escapes the runoff | Deposits fell at all 14 branches |
+| Ends on "its own" or "its X" | Provision carries its own line | Provision is shown separately, below PPNR |
+| Ends on "it", "both", "that" or "them" | Rates fell and volume rose, and NII shows both | Lower rates cost $402K and higher volume added $369K |
+
+Literal uses are fine: "Each branch reports monthly" and "No loans were charged off" need no change.
+
+**Clear references.** If two nouns could fit a pronoun, or the noun is in an earlier sentence, repeat the noun. "That boundary", "the same question" and "the selected one" fail for the same reason. Name the line, unit or period.
+
+**Name who acted.** "Keeps", "stays" and "still has" often leave out a decision. "The plan keeps three open roles" becomes "Retail left three open roles in the plan". If the source does not say who acted, describe the change and do not guess.
+
+**No shorthand nouns.** Do not turn a verb into a noun or drop the unit to save words. "A renewal takes one off the watch list" becomes "Renewing the loan removed one borrower from the watch list".
+
+**Sentence patterns to cut.**
+
+- "Not X, but Y" and "X, not Y" contrasts. "The saving is vacancies, not cost control" becomes "Vacancies saved $276K; higher pay per FTE cost $86K."
+- Openers that delay the number: "The story here is", "The key takeaway", "It is worth noting", "Notably", "Beneath the surface", "The real question is".
+- Colon reveals, such as "The culprit: deposit mix."
+- Trailing "-ing" clauses that restate the number: "reflecting continued momentum", "highlighting expense discipline". Give the cause and its dollars, or stop the sentence.
+- Closing lines that sum up in a slogan. End on the action, owner, date or expected amount.
+- Three-part lists used for rhythm, and strings of short fragments.
+- Em dashes. Use a period, comma or parentheses.
+
+**Empty words.** Cut robust, solid, strong (without a number), healthy, resilient, muted, headwinds, tailwinds, momentum, meaningful, notable, key, landscape, navigate, leverage, underlying strength. Replace them with the amount or cause.
+
+**Keep the meaning.** Changing a verb must not change the claim. Keep every number, sign, comparison and stated uncertainty. If a plain rewrite needs a cause or figure the data does not have, write "driver not identified".
+
+**Final check.** Run the two tests on each sentence, then recheck the numbers against the source.
 
 ## Related skills
 
@@ -268,7 +344,7 @@ WHAT+WHY note (≤200 chars) that:
   (material but explainable), `normal`.
 
 Also return one `overall` note naming the systematic cross-unit pattern —
-a column lighting up across rows is an assumption shift, not a local story.
+a column lighting up across rows means a shared assumption changed.
 
 ### Consolidated executive flash (Consolidation tab, RV_03)
 

@@ -34,8 +34,8 @@ These figures are supplied by the bank's production and loan or deposit systems.
 
 The columns describe what each supplied figure should contain. If the source treats renewals or amortization differently, note it; do not reclassify the amounts.
 
-- **Average and period-end.** Show both. The period-end change shows momentum; the average drives this period's NII. Ending above average is a tailwind for next period.
-- **Production / runoff** above 1.0x means new business outran attrition, before flows in existing accounts. Growth that depends on line draws is less durable than growth from production.
+- **Average and period-end.** Show both. The period-end change shows the latest direction; the average drives this period's NII. A period-end balance above the average raises next period's NII.
+- **Production / runoff** above 1.0x means new business exceeded attrition, before flows in existing accounts. Growth that depends on line draws is less durable than growth from production.
 - **Deposits.** The existing-account line often matters most: balances can drain with no account lost. Separate that from closed relationships, because the response differs.
 
 ## Commitments
@@ -56,7 +56,7 @@ The columns describe what each supplied figure should contain. If the source tre
 | Runoff spread | The same, on balances that left | The same, on balances that left |
 | Spread gap, bps | New spread less runoff spread | New spread less runoff spread |
 
-- Compare **spreads** as well as rates. A new loan at a lower yield can carry the same spread if FTP fell too.
+- Compare **spreads** as well as rates. A new loan at a lower yield can earn the same spread if FTP fell too.
 - "Annual spread NII, production less runoff" is a run-rate: production balance times its spread, less runoff balance times its spread. It leaves out flows in existing accounts and repricing, and is not this period's NII change.
 - Weight rates by balance. Name any single large loan or deposit that moves the average.
 - Label a promotional or exception-priced deposit, with the date the rate expires.
@@ -73,4 +73,4 @@ End the section with one line per major driver that the NII section will pick up
 | New and runoff FTP, curve moves | FTP rate |
 | Late-quarter production or runoff | Next period's volume |
 
-If a balance sheet highlight has no matching NII effect, or an NII effect has no highlight behind it, find out why before publishing.
+If a balance sheet highlight has no matching NII effect, or an NII effect has no matching highlight, find out why before publishing.

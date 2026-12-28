@@ -75,8 +75,8 @@ Pick the primary view from the audience. Show the other only as a cross-cut (a m
 
 ### Drill path
 
-1. Bank total by rollup: which lines carry the variance?
-2. Those lines by entity: where does it sit?
+1. Bank total by rollup: which lines have the largest variances?
+2. Those lines by entity: which units caused the variances?
 3. The largest entities by GL line, then by transaction, only until the cause is clear.
 4. Roll the finding back up to one sentence at the bank level.
 
